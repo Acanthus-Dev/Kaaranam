@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.0-preview.2 (27 December 2026)
+
+The code is the same as in `0.1.0-preview.1`.
+
+- The README, which is also the page on nuget.org, now explains the problem and has examples, defaults, safety and limits.
+
 ## 0.1.0-preview.1 (27 December 2026)
 
 First preview, for .NET 10 and .NET 11.

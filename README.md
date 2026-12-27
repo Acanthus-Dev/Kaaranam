@@ -78,6 +78,8 @@ If your app uses JWT bearer tokens, add this one too. It explains expired tokens
 dotnet add package Acanthus.Kaaranam.JwtBearer --prerelease
 ```
 
+Both packages must have the same version, so always update them together.
+
 **2. Register it**
 
 Put it after your calls to `AddAuthentication`, `AddAuthorization`, `AddCors` and `AddControllers`:
@@ -302,6 +304,8 @@ In our measurements, Kaaranam adds 1 to 2.3 µs and about 1.1 KB to a successful
 ## Feedback
 
 Did you get a wrong explanation, or none? Please [open an issue](https://github.com/Acanthus-Dev/Kaaranam/issues) with the rule ID and the status code. Remove private data first.
+
+If Kaaranam ever shows a secret, please report it privately. The [security policy](https://github.com/Acanthus-Dev/Kaaranam/blob/main/SECURITY.md) says how.
 
 ## Licence
 

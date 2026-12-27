@@ -1,0 +1,63 @@
+name: Wrong or missing explanation
+description: Kaaranam gave a wrong reason, an unclear one, or none.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This page is public. Remove tokens, names, addresses and other private data first.
+        If Kaaranam showed a secret, do not open an issue. Follow the [security policy](https://github.com/Acanthus-Dev/Kaaranam/security/policy).
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What is wrong?
+      options:
+        - The explanation is wrong
+        - The explanation is unclear, or the fix did not help
+        - There was no explanation
+        - The app behaves differently with Kaaranam
+        - Something else
+    validations:
+      required: true
+  - type: input
+    id: rule
+    attributes:
+      label: Rule ID and status code
+      description: From the log or the X-Kaaranam header. Write "none" if there was no rule.
+      placeholder: K403.1, status 403
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: What Kaaranam wrote
+      description: Copy the explanation from the log.
+      render: text
+  - type: textarea
+    id: reason
+    attributes:
+      label: The real reason, if you know it
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: How to reproduce it
+      description: The request, and the lines of Program.cs that matter. A small project is best.
+    validations:
+      required: true
+  - type: dropdown
+    id: dotnet
+    attributes:
+      label: .NET version
+      options:
+        - .NET 10
+        - .NET 11
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Kaaranam version
+      description: Say also if you use Acanthus.Kaaranam.JwtBearer.
+      placeholder: 0.1.0-preview.2, with JwtBearer
+    validations:
+      required: true

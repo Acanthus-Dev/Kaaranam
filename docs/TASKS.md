@@ -8,7 +8,7 @@ Work in order. A task is done when its checks pass on .NET 10 and .NET 11.
   - Done when an empty solution builds and one placeholder test passes on both frameworks.
 - [x] **T02. Continuous integration.** Build and test on Linux and Windows for every pull request.
   - Done when a failing test blocks the pull request. No publishing step.
-- [ ] **T03. Test app and test host.** Add the setups A to E from `TESTING.md` as reusable fixtures.
+- [x] **T03. Test app and test host.** Add the setups A to E from `TESTING.md` as reusable fixtures.
   - Done when one simple endpoint can be called in all five setups, in memory and on real Kestrel.
 
 ## M1. Engine

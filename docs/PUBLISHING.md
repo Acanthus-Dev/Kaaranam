@@ -26,14 +26,14 @@ Checked on 27 December 2026.
 
 - [ ] Sign in at <https://www.nuget.org> and turn on two-factor authentication.
 - [x] The account `Acanthus`, which owns the `Acanthus.Ccf.*` packages, belongs to the owner. Publish from it.
-- [ ] Create a trusted publishing policy, so that no API key is needed: package owner `Acanthus`, repository owner `Acanthus-Dev`, repository `Kaaranam`, workflow file `release.yml` (the name only, without the folder), environment `nuget`.
+- [x] Create a trusted publishing policy, so that no API key is needed: package owner `Acanthus`, repository owner `Acanthus-Dev`, repository `Kaaranam`, workflow file `release.yml` (the name only, without the folder), environment `nuget`.
 - [ ] In GitHub, Settings, Environments: create `nuget`. Add yourself as a required reviewer, and allow only the branch `main`.
 - [ ] Add the secret `NUGET_USER` to that environment: the nuget.org profile name of the person who made the policy, not the email address.
 - [ ] Optional: reserve the prefix `Acanthus.`, so that nobody else can publish under it. Send the owner name and the prefix to `account@nuget.org`.
 
 ## 3. The owner's look at the content
 
-- [ ] Look at `icon.png`. It was made while building and is shown next to the package.
+- [x] The icon is chosen: "கா", the first letter of காரணம்
 - [ ] Read `README.md`. It becomes the page on nuget.org.
 - [ ] Check the author name `Acanthus-Dev` and the descriptions in the two project files.
 - [ ] Try the sample: `dotnet run --project samples/Kaaranam.Sample --framework net10.0`

@@ -47,6 +47,7 @@ and missing tests. Report the problems before fixing them.
 | `docs/API.md` | Public API and configuration |
 | `docs/TESTING.md` | Test plan and look-alike cases |
 | `docs/TASKS.md` | Ordered tasks with acceptance checks |
+| `docs/outgoing/` | Plan for the next package, which explains failed `HttpClient` calls. It comes after version 1.1. Its tasks are H01 to H17 |
 | `docs/DECISIONS.md` | Decisions made and why |
 | `docs/rules/` | One page per rule, for users of the package |
 | `docs/BENCHMARKS.md` | What the package costs per request |

@@ -93,4 +93,11 @@ Write the look-alike tests for each group first.
 
 ## Later
 
-Versions 1.1, 1.2 and 2.0 are described in `SPEC.md`. Plan their tasks when 1.0 is out.
+| Order | Work | Tasks | Branch |
+| --- | --- | --- | --- |
+| 1 | Version 1.1: redirects, timeouts, 502 and 504 | **Not planned yet.** They start at T40 | `next/1.1`, from `main` |
+| 2 | Version 2.0: outgoing calls | H01 to H17 in `outgoing/TASKS.md` | `next/2.0`, from `next/1.1` when 1.1 is built |
+
+Until `1.0.0` is out, `main` takes only fixes. Merge every fix into the branches too. After that, `next/1.1` and later `next/2.0` go to `main` by pull request. A release is possible only from `main`.
+
+Version 1.2 is described in `SPEC.md`.

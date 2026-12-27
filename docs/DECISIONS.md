@@ -21,6 +21,26 @@
 | D15 | The first published version is `0.1.0-preview.1`. A release starts from a version tag, such as `v0.1.0-preview.1` | 27 Dec 2026 |
 | D16 | K415.1 shows well-known media types at every masking level except Strict. All other values of that header stay class `I` | 29 Dec 2026 |
 | D17 | `1.0.0-rc.1` follows `0.1.0-preview.3` with the same code. Only fixes go in before `1.0.0` | 29 Dec 2026 |
+| D18 | Outgoing calls get their own package, planned in `outgoing/` | 27 Dec 2026 |
+| D19 | It is first published as `2.0.0-preview.1`. All packages always share one version | 30 Dec 2026 |
+| D20 | Order after 1.0: first the rules of 1.1, then the package for outgoing calls | 30 Dec 2026 |
+| D21 | Work on 1.1 and 2.0 can start now, on separate branches. `main` takes only fixes until `1.0.0` is out | 30 Dec 2026 |
+| D22 | A call that succeeded after retries is reported only when hints are on | 30 Dec 2026 |
+
+## Outgoing calls, approved by the owner
+
+Proposed while planning and approved on 30 December 2026.
+
+| ID | Decision | Reason |
+| --- | --- | --- |
+| R1 | Package `Acanthus.Kaaranam.HttpClient`, namespace `Kaaranam.Http` | The ID says what it is for. The namespace must not hide the class `HttpClient` |
+| R2 | Replaced by D19 | The first plan was `0.2.0-preview.1`, which is lower than `1.0.0-rc.1` |
+| R3 | Only clients from `IHttpClientFactory` | Reaching the others needs a listener. That added a tracing header to calls in a test, and B4 already rules listeners out |
+| R4 | An error status is reported only if a rule matches | Apps often expect a 404 or 409 |
+| R5 | Hide the host in Strict, and show the client name | Host names are configuration, which Strict hides everywhere else |
+| R6 | Cancelled calls are Hints, so they are off by default | Most are intentional |
+| R7 | Never suggest turning off certificate checks | It hides the problem and removes the protection |
+| R8 | No custom rules for outgoing calls in the first version | Less public API to promise |
 
 ## Defaults approved by the owner
 

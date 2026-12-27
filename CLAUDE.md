@@ -12,6 +12,7 @@ Kaaranam (காரணம், "reason" in Tamil) is a NuGet package for ASP.NET 
 | Writing any output | `docs/OUTPUT-AND-MASKING.md` |
 | Changing a public type | `docs/API.md` |
 | Writing tests | `docs/TESTING.md` |
+| Working on outgoing `HttpClient` calls | `docs/outgoing/SPEC.md` first, then the page there for the kind of work. Tasks are in `docs/outgoing/TASKS.md` |
 | Wondering why something is the way it is | `docs/DECISIONS.md` |
 
 If two documents disagree, stop and ask. Do not pick one silently.
@@ -28,13 +29,14 @@ If two documents disagree, stop and ask. Do not pick one silently.
 
 - Target `net10.0` and `net11.0`. Build with the current .NET 11 SDK.
 - C# with nullable enabled and warnings as errors.
-- `Kaaranam.AspNetCore` depends only on the ASP.NET Core shared framework. JWT types belong in `Kaaranam.JwtBearer`.
+- `Kaaranam.AspNetCore` depends only on the ASP.NET Core shared framework. JWT types belong in `Kaaranam.JwtBearer`, and outgoing calls in `Kaaranam.Http`.
 - Public types need XML documentation. Everything else is `internal`.
 - Use framework event names, categories and message texts exactly as listed in `docs/FRAMEWORK-CONTRACTS.md`. Keep them in one constants file.
 
 ## How to work
 
 - Do one task from `docs/TASKS.md` at a time, in order. Each has its own acceptance checks.
+- Until `1.0.0` is released, `main` takes only fixes. New work goes on the branches listed under "Later" in `docs/TASKS.md`.
 - Write the failing-request test before the rule.
 - Run all tests on both target frameworks before calling a task done.
 - When a task is done, tick it in `docs/TASKS.md` in the same change.

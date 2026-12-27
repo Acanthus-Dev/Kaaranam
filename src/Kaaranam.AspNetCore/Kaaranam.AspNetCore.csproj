@@ -4,7 +4,7 @@
     <RootNamespace>Kaaranam</RootNamespace>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <IsPackable>true</IsPackable>
-    <PackageId>Kaaranam.AspNetCore</PackageId>
+    <PackageId>Acanthus.Kaaranam.AspNetCore</PackageId>
     <Description>Explains why your ASP.NET Core app sent a 400, 401, 403, 404, 500 or a CORS error: the cause, the evidence and the fix.</Description>
     <PackageTags>aspnetcore;diagnostics;debugging;http;cors;401;403;404;500;problemdetails</PackageTags>
   </PropertyGroup>

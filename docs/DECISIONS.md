@@ -17,6 +17,7 @@
 | D11 | The public types in `API.md` are approved for 1.0 | 27 Dec 2026 |
 | D12 | Performance target: see `SPEC.md`, Q6 | 27 Dec 2026 |
 | D13 | Publishing waits for the owner's go | 27 Dec 2026 |
+| D14 | The NuGet IDs start with `Acanthus.`. The repository, projects, assemblies and namespaces stay `Kaaranam` | 27 Dec 2026 |
 
 ## Defaults approved by the owner
 

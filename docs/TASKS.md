@@ -4,12 +4,11 @@ Work in order. A task is done when its checks pass on .NET 10 and .NET 11.
 
 ## Open for the owner
 
-Everything below is built and tested. These points need the owner:
+Everything below is built and tested. This point needs the owner:
 
-- [ ] **T02:** In the GitHub settings, protect `main` and require the checks "Test (ubuntu-latest)" and "Test (windows-latest)". The workflow reports a failing test, but only this setting blocks the pull request.
-- [ ] **T23 and T39:** Say when to publish. Nothing has been published.
+- [ ] **T23 and T39:** Say when to publish. Nothing has been published. The steps are in `PUBLISHING.md`.
 
-Settled on 27 December 2026: the performance target (T37), the public types (T38) and the decisions B1 to B8.
+Settled on 27 December 2026: the protection of `main` (T02), the performance target (T37), the public types (T38) and the decisions B1 to B8.
 
 ## M0. Repository
 

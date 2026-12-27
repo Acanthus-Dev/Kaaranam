@@ -1,0 +1,89 @@
+name: Release
+
+# Publishes to NuGet. Only starts by hand: Actions, Release, Run workflow.
+# The trusted publishing policy on nuget.org names this file and the environment "nuget", so do not rename either.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version to publish. Must equal the one in Directory.Build.props.
+        required: true
+
+permissions:
+  contents: read
+
+concurrency: release
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: |
+            10.0.x
+            11.0.x
+      - name: Check the version
+        env:
+          REQUESTED: ${{ inputs.version }}
+        run: |
+          actual=$(dotnet msbuild src/Kaaranam.AspNetCore -getProperty:Version)
+          if [ "$actual" != "$REQUESTED" ]; then
+            echo "::error::Directory.Build.props has $actual, not $REQUESTED"
+            exit 1
+          fi
+      - name: Build
+        run: dotnet build --configuration Release
+      - name: Start PostgreSQL
+        run: |
+          docker run --detach --name postgres --publish 5432:5432 --env POSTGRES_PASSWORD=postgres postgres:17
+          until docker exec postgres pg_isready --username postgres; do sleep 1; done
+          echo "KAARANAM_TEST_POSTGRES=Host=localhost;Username=postgres;Password=postgres" >> "$GITHUB_ENV"
+      - name: Test
+        run: dotnet test --configuration Release --no-build
+      - name: Pack
+        run: |
+          dotnet pack src/Kaaranam.AspNetCore --configuration Release
+          dotnet pack src/Kaaranam.JwtBearer --configuration Release
+      - uses: actions/upload-artifact@v7
+        with:
+          name: packages
+          path: artifacts/packages/*.nupkg
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: nuget
+    permissions:
+      id-token: write # Proves to nuget.org which repository and workflow this is.
+    steps:
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 11.0.x
+      - uses: actions/download-artifact@v8
+        with:
+          name: packages
+          path: packages
+      - name: Sign in to nuget.org
+        id: login
+        uses: NuGet/login@v1
+        with:
+          user: ${{ secrets.NUGET_USER }}
+      # The second package needs the first one.
+      - name: Publish
+        env:
+          NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          for id in Acanthus.Kaaranam.AspNetCore Acanthus.Kaaranam.JwtBearer; do
+            dotnet nuget push "packages/$id.$VERSION.nupkg" --source https://api.nuget.org/v3/index.json --api-key "$NUGET_API_KEY" --skip-duplicate
+          done

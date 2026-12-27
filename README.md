@@ -19,8 +19,8 @@ Fix:  Give the user a role, or change the policy
 Once the package is published:
 
 ```
-dotnet add package Kaaranam.AspNetCore --prerelease
-dotnet add package Kaaranam.JwtBearer --prerelease
+dotnet add package Acanthus.Kaaranam.AspNetCore --prerelease
+dotnet add package Acanthus.Kaaranam.JwtBearer --prerelease
 ```
 
 The second package is optional. It explains JWT problems.
@@ -28,7 +28,7 @@ The second package is optional. It explains JWT problems.
 ```csharp
 // after AddAuthentication, AddAuthorization, AddCors and AddControllers
 builder.Services.AddKaaranam();
-builder.Services.AddKaaranamJwtBearer(); // optional, from Kaaranam.JwtBearer
+builder.Services.AddKaaranamJwtBearer(); // optional, from Acanthus.Kaaranam.JwtBearer
 ```
 
 There is no `app.Use…` call. Run your app, and read the explanations in the console. In Development they are also in the response: the rule ID in the `X-Kaaranam` header, and a `kaaranam` field in problem details.
@@ -55,7 +55,7 @@ The first lines of `samples/Kaaranam.Sample/Program.cs` list the addresses to op
 | "Blocked by CORS policy" | The origin to add, or the real error hidden behind it |
 | 500 | The root cause, such as a service that is not registered |
 
-Audience, issuer and expiry details need the optional `Kaaranam.JwtBearer` package.
+Audience, issuer and expiry details need the optional `Acanthus.Kaaranam.JwtBearer` package.
 
 Each explanation has a rule ID. [One page per rule](https://github.com/Acanthus-Dev/Kaaranam/blob/main/docs/rules/README.md) describes the cause, the evidence and the fix. "Certain" means that the framework reported this exact cause. "Likely" means that another cause is possible.
 

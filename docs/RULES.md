@@ -44,7 +44,7 @@ K400.10 is Likely when the endpoint has Minimal API parameters with validation, 
 | K401.8 | Challenged; default scheme succeeded; the policy's own schemes gave no result | C | 0.1 | You are signed in with `{default:N}`, but this endpoint accepts only `{required:N}` | Use the right scheme on the endpoint, or send that credential |
 | K401.9 | Challenged, and the default scheme was never tried before the permission check | L | 0.1 | Permission was checked before sign-in ran | Call `UseAuthentication()` before `UseAuthorization()` |
 | K401.10 | Status 401, endpoint ran, no challenge | C | 0.1 | `{endpoint:N}` returned 401 itself | Look in that handler |
-| K401.11 | Challenged; a scheme failed with an exception that no more specific rule explains | C | 0.1 | Scheme `{scheme:N}` rejected the credentials: `{message:X}` | For JWT, add `Kaaranam.JwtBearer` for a full explanation |
+| K401.11 | Challenged; a scheme failed with an exception that no more specific rule explains | C | 0.1 | Scheme `{scheme:N}` rejected the credentials: `{message:X}` | For JWT, add `Acanthus.Kaaranam.JwtBearer` for a full explanation |
 
 K401.11 is a fallback, so K401.3 to K401.7 replace it when the JWT package is installed. K401.7 also replaces K401.5 and K401.6, because without the provider's settings those checks always fail.
 

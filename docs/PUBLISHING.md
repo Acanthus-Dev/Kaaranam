@@ -25,10 +25,11 @@ Checked on 27 December 2026.
 ## 2. The owner's nuget.org account
 
 - [ ] Sign in at <https://www.nuget.org> and turn on two-factor authentication.
-- [ ] Check who owns the NuGet account `Acanthus`. It already has four packages that start with `Acanthus.Ccf.`. The prefix is not marked as reserved, so publishing is possible. If the account is yours, publish from it. If it is not, choose another prefix, because users would think that the packages belong together.
-- [ ] Decide who owns the packages: your own account, or an organization for Acanthus. An organization is better if more people will publish.
-- [ ] Optional: reserve the prefix `Acanthus.`, so that nobody else can publish under it. Send the owner name and the prefix to `account@nuget.org`. It is not needed for the first release.
-- [ ] Create an API key at <https://www.nuget.org/account/apikeys>: scope "Push new packages and package versions", pattern `Acanthus.Kaaranam.*`, shortest expiry. Never commit it or paste it into a chat.
+- [x] The account `Acanthus`, which owns the `Acanthus.Ccf.*` packages, belongs to the owner. Publish from it.
+- [ ] Create a trusted publishing policy, so that no API key is needed: package owner `Acanthus`, repository owner `Acanthus-Dev`, repository `Kaaranam`, workflow file `release.yml` (the name only, without the folder), environment `nuget`.
+- [ ] In GitHub, Settings, Environments: create `nuget`. Add yourself as a required reviewer, and allow only the branch `main`.
+- [ ] Add the secret `NUGET_USER` to that environment: the nuget.org profile name of the person who made the policy, not the email address.
+- [ ] Optional: reserve the prefix `Acanthus.`, so that nobody else can publish under it. Send the owner name and the prefix to `account@nuget.org`.
 
 ## 3. The owner's look at the content
 
@@ -46,39 +47,21 @@ One pull request, merged just before publishing:
 - [ ] `Directory.Build.props`: check the version
 - [ ] Both checks are green, and the pull request is merged
 
-## 5. Build and look
+## 5. Publish
 
-From a clean and current `main`, so that the package points to a commit on `main`:
+**Only after the owner's go.**
 
-```
-git switch main
-git pull
-git status
-dotnet test -c Release
-dotnet pack src/Kaaranam.AspNetCore -c Release -p:ContinuousIntegrationBuild=true
-dotnet pack src/Kaaranam.JwtBearer -c Release -p:ContinuousIntegrationBuild=true
-```
+- [ ] In GitHub: Actions, Release, Run workflow, branch `main`, version `1.0.0-rc.1`
+- [ ] The `build` job passes. It checks the version, runs all tests and packs both packages
+- [ ] Optional: download `packages` from the run and look at them
+- [ ] Approve the `publish` job. This is the last point where you can stop
 
-- [ ] `git status` shows no changes
-- [ ] All tests pass
-- [ ] `artifacts/packages` has the two packages with the right version, and no older ones
-
-## 6. Publish
-
-**Only after the owner's go.** The first package must go first, because the second one needs it. Set `NUGET_API_KEY` in your terminal beforehand. In PowerShell, write `$env:NUGET_API_KEY`.
-
-```
-dotnet nuget push artifacts/packages/Acanthus.Kaaranam.AspNetCore.1.0.0-rc.1.nupkg --source https://api.nuget.org/v3/index.json --api-key "$NUGET_API_KEY"
-dotnet nuget push artifacts/packages/Acanthus.Kaaranam.JwtBearer.1.0.0-rc.1.nupkg --source https://api.nuget.org/v3/index.json --api-key "$NUGET_API_KEY"
-```
-
-## 7. Afterwards
+## 6. Afterwards
 
 - [ ] Wait until nuget.org has checked and listed both packages
 - [ ] Look at both pages: README, icon, licence and dependencies
 - [ ] Install them into a new app with `dotnet add package Acanthus.Kaaranam.AspNetCore --prerelease`
 - [ ] Tag the commit `v1.0.0-rc.1`, and create a GitHub release marked as a pre-release
 - [ ] Add a description and topics to the GitHub repository. Both are empty now
-- [ ] Delete the API key if you do not need it again soon
 
 If something is wrong, unlist the version on nuget.org and publish `1.0.0-rc.2`.

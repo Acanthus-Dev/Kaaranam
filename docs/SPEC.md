@@ -55,7 +55,7 @@ Developers building Web APIs and web apps on .NET 10 and .NET 11, in every envir
 | Q3 | No secret appears in any output at any masking level |
 | Q4 | No evidence is kept after the request ends |
 | Q5 | No request body is read or buffered by Kaaranam |
-| Q6 | Overhead is measured and published. The target is set after the first measurement |
+| Q6 | Overhead is measured and published. Target: at most 5 µs and 1.5 KB for a successful request, and at most 15 µs for a failing one |
 | Q7 | Safe under concurrent requests and under parallel work inside one request |
 
 ## Confidence levels

@@ -14,6 +14,9 @@
 | D8 | Tokens and passwords stay hidden even when masking is off | 27 Dec 2026 |
 | D9 | Header and body are off by default outside Development | 27 Dec 2026 |
 | D10 | Free and open source, in `Acanthus-Dev/Kaaranam` | 27 Dec 2026 |
+| D11 | The public types in `API.md` are approved for 1.0 | 27 Dec 2026 |
+| D12 | Performance target: see `SPEC.md`, Q6 | 27 Dec 2026 |
+| D13 | Publishing waits for the owner's go | 27 Dec 2026 |
 
 ## Defaults approved by the owner
 
@@ -29,9 +32,9 @@ Proposed while planning and approved on 27 December 2026.
 | P6 | The header has rule IDs only | Headers are often logged by proxies and other tools |
 | P7 | No AOT or trimming support in v1.0 | MVC does not support it, and it would limit the design |
 
-## Made while building, for the owner to confirm
+## Made while building, approved by the owner
 
-The documents left these open or disagreed.
+The documents left these open or disagreed. Approved on 27 December 2026.
 
 | ID | Decision | Reason |
 | --- | --- | --- |

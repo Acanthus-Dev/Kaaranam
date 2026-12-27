@@ -83,7 +83,7 @@ Include an exception whose message contains a full JWT.
 
 ### 7. Performance
 
-Measure requests per second and allocated bytes, with and without the package, for a successful request, a 404 and a 401. Publish the result. The owner then sets the target.
+Measure requests per second and allocated bytes, with and without the package, for a successful request, a 404 and a 401. Publish the result in `BENCHMARKS.md`, and compare it with the target there.
 
 ## Current state of evidence
 

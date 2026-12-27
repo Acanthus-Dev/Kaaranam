@@ -101,9 +101,9 @@ public sealed class LicenceExpiredRule : IResponseRule
 | `Explanation` | Result, with `Certain`, `Likely` and `Hint` factory methods and an optional code sample |
 | `Confidence` | `Certain`, `Likely`, `Hint` |
 
-### For approval before 1.0
+### Approved for 1.0
 
-Every public member of the two packages. Each of them is a promise after 1.0.
+Every public member of the two packages, approved by the owner on 27 December 2026. Each of them is a promise after 1.0.
 
 | Type | Members |
 | --- | --- |

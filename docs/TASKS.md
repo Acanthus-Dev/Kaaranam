@@ -6,11 +6,10 @@ Work in order. A task is done when its checks pass on .NET 10 and .NET 11.
 
 Everything below is built and tested. These points need the owner:
 
-- [ ] **T02:** In the GitHub settings, protect `main` and require both "Test" checks. The workflow reports a failing test, but only this setting blocks the pull request.
-- [ ] **T23 and T39:** Decide on publishing. Nothing has been published.
-- [ ] **T37:** Set a performance target. The results and a proposal are in `BENCHMARKS.md`.
-- [ ] **T38:** Approve the public types listed at the end of `API.md`.
-- [ ] Confirm the decisions B1 to B8 in `DECISIONS.md`.
+- [ ] **T02:** In the GitHub settings, protect `main` and require the checks "Test (ubuntu-latest)" and "Test (windows-latest)". The workflow reports a failing test, but only this setting blocks the pull request.
+- [ ] **T23 and T39:** Say when to publish. Nothing has been published.
+
+Settled on 27 December 2026: the performance target (T37), the public types (T38) and the decisions B1 to B8.
 
 ## M0. Repository
 

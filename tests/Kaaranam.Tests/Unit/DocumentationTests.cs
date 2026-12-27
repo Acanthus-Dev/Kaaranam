@@ -62,7 +62,7 @@ public partial class DocumentationTests
     public void Public_api_is_what_the_document_lists()
     {
         string document = File.ReadAllText(Path.Combine(_root, "docs", "API.md"));
-        document = document[document.IndexOf("### For approval", StringComparison.Ordinal)..];
+        document = document[document.IndexOf("### Approved for 1.0", StringComparison.Ordinal)..];
         var documented = Regex.Matches(document, @"^\| `(\w+)` \| (.+) \|$", RegexOptions.Multiline)
             .ToDictionary(
                 m => m.Groups[1].Value,

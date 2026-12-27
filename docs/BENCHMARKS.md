@@ -34,4 +34,11 @@ dotnet run -c Release --project benchmarks/Kaaranam.Benchmarks --framework net10
 
 ## Target
 
-Not set. The owner decides, as `SPEC.md` (Q6) says. A proposal: at most 5 µs and 1.5 KB for a successful request, and at most 15 µs for a failing one.
+Set by the owner on 27 December 2026, for the added cost per request on a machine like the one above:
+
+| Request | Added time | Added memory |
+| --- | --- | --- |
+| Successful | At most 5 µs | At most 1.5 KB |
+| Failing | At most 15 µs | No target |
+
+Every result above meets it.

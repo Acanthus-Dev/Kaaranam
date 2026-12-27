@@ -50,6 +50,6 @@ and missing tests. Report the problems before fixing them.
 | `docs/DECISIONS.md` | Decisions made and why |
 | `docs/rules/` | One page per rule, for users of the package |
 | `docs/BENCHMARKS.md` | What the package costs per request |
-| `docs/PUBLISHING.md` | Checklist before publishing to NuGet |
+| `docs/PUBLISHING.md` | How to publish a version to NuGet |
 | `CHANGELOG.md` | What changed in each version |
 | `LICENSE` | MIT licence |

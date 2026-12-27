@@ -4,9 +4,9 @@ Work in order. A task is done when its checks pass on .NET 10 and .NET 11.
 
 ## Open for the owner
 
-Everything below is built and tested. This point needs the owner:
+Everything below is built and tested. Nothing is open.
 
-- [ ] **T23 and T39:** Say when to publish. Nothing has been published. The steps are in `PUBLISHING.md`.
+Published: `0.1.0-preview.1` on 27 December 2026 (T23 and T39). The steps for the next version are in `PUBLISHING.md`.
 
 Settled on 27 December 2026: the protection of `main` (T02), the performance target (T37), the public types (T38) and the decisions B1 to B8.
 

@@ -1,8 +1,10 @@
 # Changelog
 
-## Unreleased
+## 0.1.0-preview.2 (27 December 2026)
 
-- The README explains the problem, with examples, defaults, safety and limits.
+The code is the same as in `0.1.0-preview.1`.
+
+- The README, which is also the page on nuget.org, now explains the problem and has examples, defaults, safety and limits.
 
 ## 0.1.0-preview.1 (27 December 2026)
 

@@ -10,7 +10,7 @@ builder.Services.AddAuthorization();
 builder.Services.AddCors();
 
 builder.Services.AddKaaranam();              // after the lines above
-builder.Services.AddKaaranamJwtBearer();     // optional, from Kaaranam.JwtBearer
+builder.Services.AddKaaranamJwtBearer();     // optional, from Acanthus.Kaaranam.JwtBearer
 ```
 
 There is no `app.Use…` call.
@@ -124,7 +124,9 @@ The extension methods are in the namespace `Microsoft.Extensions.DependencyInjec
 
 ## Packages
 
+Only the NuGet IDs have the prefix `Acanthus`. The projects, assemblies and namespaces are called `Kaaranam`.
+
 | Package | Depends on |
 | --- | --- |
-| `Kaaranam.AspNetCore` | ASP.NET Core shared framework only |
-| `Kaaranam.JwtBearer` | `Kaaranam.AspNetCore` and `Microsoft.AspNetCore.Authentication.JwtBearer` |
+| `Acanthus.Kaaranam.AspNetCore` | ASP.NET Core shared framework only |
+| `Acanthus.Kaaranam.JwtBearer` | `Acanthus.Kaaranam.AspNetCore` and `Microsoft.AspNetCore.Authentication.JwtBearer` |

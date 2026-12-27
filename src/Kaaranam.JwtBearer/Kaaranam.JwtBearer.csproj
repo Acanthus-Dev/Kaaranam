@@ -3,7 +3,7 @@
   <PropertyGroup>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <IsPackable>true</IsPackable>
-    <PackageId>Kaaranam.JwtBearer</PackageId>
+    <PackageId>Acanthus.Kaaranam.JwtBearer</PackageId>
     <Description>Adds JWT explanations to Kaaranam: expired tokens, wrong audience, wrong issuer and signature problems.</Description>
     <PackageTags>aspnetcore;diagnostics;jwt;bearer;401;authentication</PackageTags>
   </PropertyGroup>

@@ -94,6 +94,6 @@ internal sealed class CredentialsRejectedRule() : BuiltInRule("K401.11", Produce
         return Explanation.Create(
             Confidence.Certain,
             Of("Scheme {0} rejected the credentials: {1}", Name(failed.Scheme), Message(failure)),
-            "Check the credentials. For JWT, add Kaaranam.JwtBearer for a full explanation");
+            "Check the credentials. For JWT, add the package Acanthus.Kaaranam.JwtBearer for a full explanation");
     }
 }

@@ -1,8 +1,8 @@
 # Changelog
 
-## 1.0.0-rc.1 (not published)
+## 0.1.0-preview.1 (27 December 2026)
 
-First release candidate, for .NET 10 and .NET 11.
+First preview, for .NET 10 and .NET 11.
 
 - `Acanthus.Kaaranam.AspNetCore`: explains 400, 401, 403, 404, 405, 406, 413, 415, 500 and 503 responses, CORS problems and host filtering.
 - `Acanthus.Kaaranam.JwtBearer`: explains expired tokens, wrong audience, wrong issuer, wrong signature and identity provider settings that could not be loaded.

@@ -2,7 +2,7 @@
 
 **Why did I get this response?** Kaaranam tells you, for ASP.NET Core.
 
-> Status: release candidate, not on NuGet yet. To try it now, clone the repository and run the sample below.
+> Status: preview. Details can still change before version 1.0.
 
 காரணம் (*kaaranam*) means "reason" in Tamil. The package explains why your app sent a 400, 401, 403, 404, 500 or a CORS error, and how to fix it.
 
@@ -15,8 +15,6 @@ Fix:  Give the user a role, or change the policy
 ```
 
 ## Set up
-
-Once the package is published:
 
 ```
 dotnet add package Acanthus.Kaaranam.AspNetCore --prerelease

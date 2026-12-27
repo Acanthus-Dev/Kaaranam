@@ -1,6 +1,6 @@
 # Start here
 
-These documents contain everything Claude Code needs to work on Kaaranam. All tasks up to the 1.0 release candidate are built. `docs/TASKS.md` lists what still needs the owner.
+These documents contain everything Claude Code needs to work on Kaaranam. All tasks for 1.0 are built, and the first published version is `0.1.0-preview.1`. `docs/TASKS.md` lists what still needs the owner.
 
 ## Before the first session
 

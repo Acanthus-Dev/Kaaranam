@@ -76,3 +76,5 @@ Developers building Web APIs and web apps on .NET 10 and .NET 11, in every envir
 | 1.1 | Redirects, timeouts, 502 and 504 |
 | 1.2 | Hints for 2xx responses |
 | 2.0 | Outgoing HttpClient calls |
+
+The published `0.1.0-preview.1` already contains everything listed for 1.0. The preview label means that details can still change.

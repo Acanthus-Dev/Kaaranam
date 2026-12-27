@@ -89,7 +89,7 @@ Write the look-alike tests for each group first.
 - [x] **T36. Rule pages.** One short page per rule in `docs/rules/`: cause, evidence, fix and example.
 - [x] **T37. Benchmarks.** Publish the results and ask the owner for a target.
 - [x] **T38. API review.** List every public type for the owner to approve.
-- [x] **T39. Release candidate.** Full test plan, changelog and version 1.0.0-rc.1. **Stop and ask the owner before publishing.**
+- [x] **T39. Release candidate.** Full test plan, changelog and version. The owner chose `0.1.0-preview.1` (D15). **Stop and ask the owner before publishing.**
 
 ## Later
 

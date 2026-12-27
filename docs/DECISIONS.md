@@ -18,6 +18,7 @@
 | D12 | Performance target: see `SPEC.md`, Q6 | 27 Dec 2026 |
 | D13 | Publishing waits for the owner's go | 27 Dec 2026 |
 | D14 | The NuGet IDs start with `Acanthus.`. The repository, projects, assemblies and namespaces stay `Kaaranam` | 27 Dec 2026 |
+| D15 | The first published version is `0.1.0-preview.1`. A release starts from a version tag, such as `v0.1.0-preview.1` | 27 Dec 2026 |
 
 ## Defaults approved by the owner
 

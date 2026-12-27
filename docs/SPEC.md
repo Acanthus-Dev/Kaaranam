@@ -1,0 +1,78 @@
+# Specification
+
+## Goal
+
+For any HTTP response an ASP.NET Core app sends, answer one question: **why did I get this?**
+
+An explanation has a rule ID, a confidence level, the cause, the evidence, a fix and, where useful, a code sample.
+
+## Who it is for
+
+Developers building Web APIs and web apps on .NET 10 and .NET 11, in every environment they run.
+
+## In scope for v1.0
+
+| Area | Scope |
+| --- | --- |
+| App types | Controller Web APIs, Minimal APIs, MVC and Razor Pages |
+| Direction | Incoming requests |
+| Status codes | Every code is captured. Codes with v1 rules are listed in `RULES.md` |
+| CORS | Checked on every request with an `Origin` header, whatever the status |
+| Output | Console and logs, response header, response body |
+| Environments | All, with every output and masking option set by the developer |
+| Extension | Custom rules supplied by the app |
+
+## Out of scope for v1.0
+
+- .NET Framework, and .NET 9 or earlier
+- Blazor, SignalR and gRPC. Their requests pass through untouched
+- Outgoing `HttpClient` calls (planned for v2)
+- A dashboard or web page
+- Sending data to any external service
+- Responses created by IIS, nginx or a gateway. The app never sees them
+- Native AOT and trimming support
+
+## Functional requirements
+
+| ID | Requirement |
+| --- | --- |
+| F1 | One call, `builder.Services.AddKaaranam()`, enables everything |
+| F2 | Calling it twice has the same effect as calling it once |
+| F3 | Each response gets at most one main explanation, plus any linked causes |
+| F4 | A response with no matching rule is reported as "No explanation available", with the evidence collected |
+| F5 | Successful responses produce no output unless a CORS rule matches or hints are enabled |
+| F6 | Every default can be changed in code or in `appsettings.{Environment}.json` |
+| F7 | Rules can be disabled by ID; paths and status codes can be ignored |
+| F8 | Apps can add their own rules |
+| F9 | At startup, one warning lists any collector that could not be attached, with the fix |
+
+## Quality requirements
+
+| ID | Requirement |
+| --- | --- |
+| Q1 | App behaviour is identical with and without the package, except for the enabled Kaaranam header and body |
+| Q2 | A failure inside Kaaranam never reaches the app or the caller |
+| Q3 | No secret appears in any output at any masking level |
+| Q4 | No evidence is kept after the request ends |
+| Q5 | No request body is read or buffered by Kaaranam |
+| Q6 | Overhead is measured and published. The target is set after the first measurement |
+| Q7 | Safe under concurrent requests and under parallel work inside one request |
+
+## Confidence levels
+
+| Level | Meaning | Wording |
+| --- | --- | --- |
+| Certain | The framework reported this exact cause | `Why: …` |
+| Likely | Evidence fits, but another cause is possible | `Probably: …`, plus what to check |
+| Hint | Unusual but may be intentional. Off by default | `Note: …` |
+| None | No rule matched | `No explanation available`, plus the evidence |
+
+## Releases
+
+| Version | Content |
+| --- | --- |
+| 0.1 preview | Engine, collectors, log output, masking; rules for 400, 401, 403, 404 and CORS |
+| 1.0 | Remaining v1 rules, header and body output, JWT package, custom rules, rule pages |
+| 1.1 | Redirects, timeouts, 502 and 504 |
+| 1.2 | Hints for 2xx responses |
+| 2.0 | Outgoing HttpClient calls |

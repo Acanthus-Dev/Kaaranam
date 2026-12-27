@@ -1,0 +1,111 @@
+# Public API
+
+The shapes below are the contract. Names may be improved before v1.0, with the owner's agreement. After v1.0 they follow semantic versioning.
+
+## Registration
+
+```csharp
+builder.Services.AddAuthentication().AddJwtBearer();
+builder.Services.AddAuthorization();
+builder.Services.AddCors();
+
+builder.Services.AddKaaranam();              // after the lines above
+builder.Services.AddKaaranamJwtBearer();     // optional, from Kaaranam.JwtBearer
+```
+
+There is no `app.Use…` call.
+
+## Options
+
+| Option | Type | Default |
+| --- | --- | --- |
+| `Enabled` | bool | `true` |
+| `Output.Log` | bool | `true` |
+| `Output.ResponseHeader` | bool | Development only |
+| `Output.ResponseBody` | bool | Development only |
+| `Output.CodeSamples` | bool | Development only |
+| `Output.Hints` | bool | `false` |
+| `Output.RepeatWindow` | TimeSpan | Zero in Development, otherwise 60 seconds |
+| `Masking.Level` | `Off`, `Standard`, `Strict` | Standard in Development, otherwise Strict |
+| `Masking.Fields` | list of names | Defaults in `OUTPUT-AND-MASKING.md` |
+| `Masking.ClaimTypes` | list of names | Empty |
+| `Masking.Patterns` | list of regular expressions | Empty |
+| `IgnoredPaths` | list of path prefixes | Empty |
+| `IgnoredStatusCodes` | list of codes | Empty |
+| `DisabledRules` | list of rule IDs | Empty |
+
+Options that depend on the environment are nullable internally: "not set" means "use the environment's default".
+
+## Order of precedence
+
+1. Environment default
+2. The `Kaaranam` configuration section
+3. Code passed to `AddKaaranam`
+
+Lists are combined, not replaced. Clearing the default masking names does not turn off secret removal.
+
+```csharp
+builder.Services.AddKaaranam(options =>
+{
+    options.Output.ResponseHeader = true;
+    options.Masking.Level = MaskingLevel.Strict;
+    options.Masking.Fields.Add("employeeCode");
+    options.IgnoredPaths.Add("/health");
+    options.DisabledRules.Add("K400.10");
+});
+```
+
+```json
+{
+  "Kaaranam": {
+    "Output": { "ResponseBody": false },
+    "Masking": { "Level": "Strict", "Fields": [ "employeeCode" ] },
+    "IgnoredPaths": [ "/health" ]
+  }
+}
+```
+
+An unknown rule ID or an invalid pattern causes a startup warning, not an exception.
+
+## Custom rules
+
+```csharp
+builder.Services.AddKaaranamRule<LicenceExpiredRule>();
+
+public sealed class LicenceExpiredRule : IResponseRule
+{
+    public string Id => "ACME402.1";
+
+    public Explanation? Explain(ResponseEvidence evidence) =>
+        evidence.StatusCode == 402 && evidence.Exception is LicenceExpiredException
+            ? Explanation.Certain(
+                why: "The customer's licence has expired",
+                fix: "Renew it in the admin portal")
+            : null;
+}
+```
+
+- Rules are singletons, run synchronously, and must not do I/O.
+- A rule that throws is skipped for that request. The error is logged once per rule.
+- IDs starting with `K` followed by a digit, `KCORS`, `KAPP` or `KNONE` are reserved. Using one causes a startup warning, and the rule is not added.
+- Text from a custom rule still goes through secret removal.
+
+## Public types
+
+| Type | Purpose |
+| --- | --- |
+| `KaaranamOptions` and its `Output` and `Masking` parts | Settings |
+| `MaskingLevel` | `Off`, `Standard`, `Strict` |
+| `IResponseRule` | A custom rule |
+| `ResponseEvidence` | Read-only facts: status, method, route, endpoint, exception, authentication, authorization, CORS, binding |
+| `Explanation` | Result, with `Certain`, `Likely` and `Hint` factory methods and an optional code sample |
+| `Confidence` | `Certain`, `Likely`, `Hint` |
+
+`ResponseEvidence` never exposes raw tokens, cookies or bodies. Built-in rules and custom rules use the same interface.
+
+## Packages
+
+| Package | Depends on |
+| --- | --- |
+| `Kaaranam.AspNetCore` | ASP.NET Core shared framework only |
+| `Kaaranam.JwtBearer` | `Kaaranam.AspNetCore` and `Microsoft.AspNetCore.Authentication.JwtBearer` |

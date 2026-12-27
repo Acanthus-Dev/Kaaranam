@@ -12,7 +12,7 @@ using static Kaaranam.Masking.MaskedValue;
 
 namespace Kaaranam.JwtBearer;
 
-/// <summary>Matches a token exception by type. The messages are never used, because they can contain the token.</summary>
+/// <summary>Matches a token exception by type. The messages are never shown, because they can contain the token.</summary>
 internal abstract class TokenRule(string id, int specificity = 200) : BuiltInRule(id, Producer.Authorization, specificity: specificity)
 {
     protected static (T Failure, string? Scheme)? Find<T>(ResponseEvidence evidence)
@@ -34,9 +34,6 @@ internal abstract class TokenRule(string id, int specificity = 200) : BuiltInRul
 
         return null;
     }
-
-    protected static MaskedText Mismatch(string format, string? actual, string expected, string whenHidden) =>
-        Of(format, Config(string.IsNullOrEmpty(actual) ? "(none)" : actual), Config(expected)).IfHidden(whenHidden);
 
     /// <summary>The scheme's options are in memory; reading them does no I/O.</summary>
     protected static JwtBearerOptions? OptionsFor(IServiceProvider services, string? scheme) =>
@@ -93,9 +90,15 @@ internal sealed class TokenAudienceRule(IServiceProvider services) : TokenRule("
         JwtBearerOptions? options = OptionsFor(services, found.Scheme);
         string expected = Join(
             options?.TokenValidationParameters.ValidAudience, options?.TokenValidationParameters.ValidAudiences, options?.Audience);
+        const string other = "The token is for another audience";
+
+        // Newer versions of the library leave InvalidAudience empty, unless the app switches it on.
+        MaskedText why = string.IsNullOrEmpty(found.Failure.InvalidAudience)
+            ? Of(other + "; this app accepts {0}", Config(expected)).IfHidden(other)
+            : Of("The token is for {0}; this app accepts {1}", Config(found.Failure.InvalidAudience), Config(expected)).IfHidden(other);
         return Explanation.Create(
             Confidence.Certain,
-            Mismatch("The token is for {0}; this app accepts {1}", found.Failure.InvalidAudience, expected, "The token is for another audience"),
+            why,
             "Request a token for this API, or correct ValidAudience",
             """
             .AddJwtBearer(o =>
@@ -108,7 +111,7 @@ internal sealed class TokenIssuerRule(IServiceProvider services) : TokenRule("K4
 {
     public override Explanation? Explain(ResponseEvidence evidence)
     {
-        if (Find<SecurityTokenInvalidIssuerException>(evidence) is not { } found)
+        if (Find<SecurityTokenInvalidIssuerException>(evidence) is not { } found || IdentityProviderRule.Matches(evidence, services))
         {
             return null;
         }
@@ -118,9 +121,8 @@ internal sealed class TokenIssuerRule(IServiceProvider services) : TokenRule("K4
             options?.TokenValidationParameters.ValidIssuer, options?.TokenValidationParameters.ValidIssuers, options?.Authority);
         return Explanation.Create(
             Confidence.Certain,
-            Mismatch(
-                "The token was issued by {0}; this app accepts {1}", found.Failure.InvalidIssuer, expected,
-                "The token was issued by an issuer that this app does not accept"),
+            Of("The token was issued by {0}; this app accepts {1}", Config(found.Failure.InvalidIssuer ?? "(none)"), Config(expected))
+                .IfHidden("The token was issued by an issuer that this app does not accept"),
             "Correct Authority or ValidIssuer",
             """
             .AddJwtBearer(o =>
@@ -129,11 +131,10 @@ internal sealed class TokenIssuerRule(IServiceProvider services) : TokenRule("K4
     }
 }
 
-/// <summary>Less specific than K401.7: without the provider's settings there are no keys, so this fails as well.</summary>
-internal sealed class TokenSignatureRule() : TokenRule("K401.6", specificity: 150)
+internal sealed class TokenSignatureRule(IServiceProvider services) : TokenRule("K401.6")
 {
     public override Explanation? Explain(ResponseEvidence evidence) =>
-        Find<SecurityTokenInvalidSignatureException>(evidence) is not null && !IdentityProviderRule.Matches(evidence)
+        Find<SecurityTokenInvalidSignatureException>(evidence) is not null && !IdentityProviderRule.Matches(evidence, services)
             ? Explanation.Create(
                 Confidence.Certain,
                 "The token's signature could not be verified",
@@ -141,17 +142,22 @@ internal sealed class TokenSignatureRule() : TokenRule("K401.6", specificity: 15
             : null;
 }
 
-internal sealed class IdentityProviderRule() : TokenRule("K401.7")
+internal sealed class IdentityProviderRule(IServiceProvider services) : TokenRule("K401.7")
 {
-    public static bool Matches(ResponseEvidence evidence) =>
-        evidence.Challenged && evidence.Authentication.Any(a =>
-            ExceptionChain.All(a.Failure).Any(e => e.Message.Contains(FrameworkContracts.IdentityProviderSettingsFailure, StringComparison.Ordinal)));
+    /// <summary>Without the provider's settings, the issuer and signature checks fail as well. This is the cause of both.</summary>
+    public static bool Matches(ResponseEvidence evidence, IServiceProvider services) =>
+        evidence.Challenged && evidence.Authentication.Any(a => ExceptionChain.All(a.Failure).Any(e =>
+            Contains(e, FrameworkContracts.IdentityProviderSettingsFailure) ||
+            ((Contains(e, FrameworkContracts.NoIssuerConfigured) || Contains(e, FrameworkContracts.NoKeysProvided)) &&
+                OptionsFor(services, a.Scheme)?.ConfigurationManager is not null)));
 
     public override Explanation? Explain(ResponseEvidence evidence) =>
-        Matches(evidence)
+        Matches(evidence, services)
             ? Explanation.Create(
                 Confidence.Likely,
                 "The app could not load the identity provider's settings",
                 "Check the authority address and the server's network access")
             : null;
+
+    private static bool Contains(Exception exception, string code) => exception.Message.Contains(code, StringComparison.Ordinal);
 }

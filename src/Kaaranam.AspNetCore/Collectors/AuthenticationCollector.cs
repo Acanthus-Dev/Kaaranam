@@ -47,7 +47,9 @@ internal sealed class AuthenticationCollector(IAuthenticationService inner) : IA
     {
         try
         {
-            string? name = scheme ?? await GetDefaultSchemeAsync(request, context);
+            // The authentication middleware names the default scheme instead of passing null.
+            string? defaultScheme = await GetDefaultSchemeAsync(request, context);
+            string? name = scheme ?? defaultScheme;
             AuthenticationOutcome outcome =
                 result is { Succeeded: true } ? AuthenticationOutcome.Succeeded :
                 result?.Failure is not null ? AuthenticationOutcome.Failed :
@@ -55,7 +57,7 @@ internal sealed class AuthenticationCollector(IAuthenticationService inner) : IA
             bool hasCookie = outcome == AuthenticationOutcome.NoResult && name is not null && await HasCookieAsync(context, name);
 
             request.Record("authentication", evidence => evidence.AddAuthentication(
-                new AuthenticationFact(name, IsDefault: scheme is null, outcome) { Failure = result?.Failure, HasCookie = hasCookie }));
+                new AuthenticationFact(name, IsDefault: name == defaultScheme, outcome) { Failure = result?.Failure, HasCookie = hasCookie }));
         }
         catch (Exception exception)
         {

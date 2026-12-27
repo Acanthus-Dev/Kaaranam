@@ -87,7 +87,7 @@ internal sealed class RequestEvidence
         lock (_lock)
         {
             // A scheme can be asked more than once. Only its last answer counts.
-            _authentication.RemoveAll(f => f.Scheme == fact.Scheme && f.IsDefault == fact.IsDefault);
+            _authentication.RemoveAll(f => f.Scheme == fact.Scheme);
             _authentication.Add(fact);
             Version++;
         }

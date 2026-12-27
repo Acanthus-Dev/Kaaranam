@@ -66,6 +66,12 @@ internal sealed class KaaranamMiddleware(RequestDelegate next, KaaranamRuntime r
                 return;
             }
 
+            // An empty response starts after this method, when the evidence is gone, so its header is written here.
+            if (runtime.Options.Output.ResponseHeader && !context.Response.HasStarted)
+            {
+                HeaderWriter.Write(context, result);
+            }
+
             string? traceId = TraceId(context);
             if (runtime.Options.Output.ResponseBody)
             {

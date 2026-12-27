@@ -13,7 +13,7 @@ internal static partial class FrameworkContracts
         public const string RequestDelegateFactory = "Microsoft.AspNetCore.Http.RequestDelegateFactory";
         public const string RequestDelegateGenerator = "Microsoft.AspNetCore.Http.RequestDelegateGenerator.RequestDelegateGenerator";
         public const string ObjectResultExecutor = "Microsoft.AspNetCore.Mvc.Infrastructure.ObjectResultExecutor";
-        public const string DefaultOutputFormatterSelector = "Microsoft.AspNetCore.Mvc.Infrastructure.DefaultOutputFormatterSelector";
+        public const string DeveloperExceptionPage = "Microsoft.AspNetCore.Diagnostics.DeveloperExceptionPageMiddleware";
         public const string SystemTextJsonInputFormatter = "Microsoft.AspNetCore.Mvc.Formatters.SystemTextJsonInputFormatter";
         public const string RateLimiting = "Microsoft.AspNetCore.RateLimiting.RateLimitingMiddleware";
         public const string Cors = "Microsoft.AspNetCore.Cors.Infrastructure.CorsMiddleware";
@@ -41,6 +41,7 @@ internal static partial class FrameworkContracts
         public const string NoCorsPolicyFound = "NoCorsPolicyFound";
         public const string NoAllowedHostMatched = "NoAllowedHostMatched";
         public const string RequestRejectedMissingHost = "RequestRejectedMissingHost";
+        public const string UnhandledException = "UnhandledException";
         public const string ExecutingEndpoint = "ExecutingEndpoint";
     }
 
@@ -134,8 +135,15 @@ internal static partial class FrameworkContracts
     [GeneratedRegex("contains (?<kind>authorization|CORS|anti-forgery) metadata, but a middleware was not found")]
     public static partial Regex MiddlewareMissing();
 
-    /// <summary>In the message when a JWT handler cannot load the metadata of the identity provider.</summary>
+    /// <summary>In the message when the metadata of the identity provider cannot be loaded.</summary>
     public const string IdentityProviderSettingsFailure = "IDX20803";
+
+    /// <summary>
+    /// JwtBearer swallows the failure above and validates without the provider's settings. What remains are the messages
+    /// for "no issuer is configured" and "no keys were provided".
+    /// </summary>
+    public const string NoIssuerConfigured = "IDX10204";
+    public const string NoKeysProvided = "IDX10500";
 
     public const string ObjectCycleMessage = "A possible object cycle was detected";
     public const string PostgresDateMessage = "Cannot write DateTime with Kind=";

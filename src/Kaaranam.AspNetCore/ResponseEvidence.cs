@@ -111,7 +111,8 @@ public sealed class ResponseEvidence
 
     internal string? ContentType { get; init; }
 
-    internal string? ResponseContentType { get; init; }
+    /// <summary>Minimal API validation runs before the handler of this endpoint.</summary>
+    internal bool HasMinimalValidation { get; init; }
 
     internal string? AllowedMethods { get; init; }
 

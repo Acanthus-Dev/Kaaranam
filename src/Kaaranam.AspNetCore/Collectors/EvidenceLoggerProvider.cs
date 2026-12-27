@@ -16,7 +16,8 @@ internal sealed class EvidenceLoggerProvider : ILoggerProvider
         [Categories.RequestDelegateFactory] = (LogLevel.Debug, BindingEvents),
         [Categories.RequestDelegateGenerator] = (LogLevel.Debug, BindingEvents),
         [Categories.ObjectResultExecutor] = (LogLevel.Warning, [Events.NoFormatter]),
-        [Categories.DefaultOutputFormatterSelector] = (LogLevel.Warning, [Events.NoFormatter]),
+        // The developer page raises its diagnostic event only after the page is written, which is too late for the header.
+        [Categories.DeveloperExceptionPage] = (LogLevel.Error, [Events.UnhandledException]),
         [Categories.SystemTextJsonInputFormatter] = (LogLevel.Debug, [Events.SystemTextJsonInputException]),
         [Categories.RateLimiting] = (LogLevel.Debug, [Events.RequestRejectedLimitsExceeded]),
         [Categories.Cors] = (LogLevel.Information, [Events.NoCorsPolicyFound]),
@@ -91,6 +92,11 @@ internal sealed class EvidenceLoggerProvider : ILoggerProvider
         {
             switch (name)
             {
+                case Events.UnhandledException when exception is not null:
+                    evidence.AddException(exception);
+                    break;
+                case Events.UnhandledException:
+                    break;
                 case Events.NoFormatter:
                     evidence.SetNoFormatter();
                     break;

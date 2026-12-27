@@ -295,7 +295,8 @@ internal sealed class AmbiguousRouteRule() : ExceptionRule("K500.9")
         }
 
         // The message lists one endpoint on each line after the first.
-        string routes = string.Join(", ", ambiguous.Message.Split('\n').Skip(1).Select(l => l.Trim()).Where(l => l.Length > 0));
+        string routes = string.Join(", ", ambiguous.Message.Split('\n').Skip(1)
+            .Select(l => l.Trim().Replace("HTTP: ", "", StringComparison.Ordinal)).Where(l => l.Length > 0));
         return Explanation.Create(
             Confidence.Certain,
             routes.Length == 0 ? "More than one route matches" : Of("More than one route matches: {0}", Name(routes)),

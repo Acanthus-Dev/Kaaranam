@@ -21,9 +21,9 @@ public sealed class OrdersController : ControllerBase
     [HttpGet("forbidden")]
     public IActionResult Forbidden() => StatusCode(403);
 
-    [HttpGet("json-only")]
-    [Produces("application/json")]
-    public Order JsonOnly() => new();
+    [HttpGet("pdf-only")]
+    [Produces("application/pdf")]
+    public Order PdfOnly() => new();
 
     [HttpPost("xml-only")]
     [Consumes("application/xml")]

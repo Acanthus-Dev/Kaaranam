@@ -208,9 +208,8 @@ internal sealed class EndpointReturned400Rule() : BuiltInRule("K400.10", Produce
             return null;
         }
 
-        // Minimal API validation leaves no other trace when the problem details service is not registered.
-        return evidence.Mvc is null &&
-            evidence.ResponseContentType?.StartsWith("application/problem+json", StringComparison.OrdinalIgnoreCase) == true
+        // Minimal API validation leaves no trace when the problem details service is not registered.
+        return evidence.HasMinimalValidation
                 ? Explanation.Create(
                     Confidence.Likely,
                     Of("{0} or its validation returned 400", Name(evidence.EndpointName)),

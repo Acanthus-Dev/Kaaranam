@@ -86,7 +86,7 @@ public class RuleTests(SharedApps apps) : IClassFixture<SharedApps>
         new("K404.4", "Likely", "No static file was found at /css/site.css", "GET", "/css/site.css"),
 
         new("K405.1", "Certain", "/count exists, but not for DELETE. Allowed: GET", "DELETE", "/count"),
-        new("K406.1", "Certain", "The app cannot produce application/xml", "GET", "/api/orders/json-only", r => r.Header("Accept", "application/xml")),
+        new("K406.1", "Certain", "The app cannot produce application/pdf", "GET", "/api/orders/pdf-only", r => r.Header("Accept", "application/pdf")),
         new("K415.1", "Certain", "Content-Type was text/plain; charset=utf-8; this endpoint accepts application/json", "POST", "/json", r => r.Content = new StringContent("x")),
         new("K415.1", "Certain", "Content-Type was application/json; charset=utf-8; this endpoint accepts application/xml", "POST", "/api/orders/xml-only", Json("{}")),
 
@@ -105,7 +105,7 @@ public class RuleTests(SharedApps apps) : IClassFixture<SharedApps>
         new("K500.3", "Certain", "The returned object refers back to itself", "GET", "/cycle"),
         new("K500.5", "Certain", "Two operations ran on the same DbContext together", "GET", "/dbcontext"),
         new("K500.6", "Likely", "The database call failed: SQLite Error 1: 'no such table: missing_table'.", "GET", "/database"),
-        new("K500.9", "Certain", "More than one route matches: HTTP: GET /same, HTTP: GET /same", "GET", "/same"),
+        new("K500.9", "Certain", "More than one route matches: GET /same, GET /same", "GET", "/same"),
         new("K500.10", "Likely", "A null value was used in TestApplication.", "GET", "/null"),
         new("K500.10", "Likely", "A null value was used", "GET", "/wrapped"),
         new("K500.99", "Certain", "InvalidOperationException: The store is closed", "GET", "/throw"),

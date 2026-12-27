@@ -1,9 +1,13 @@
+using System.Reflection;
 using Kaaranam.Engine;
 using Kaaranam.Evidence;
 using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
+using Microsoft.Extensions.Validation;
 
 namespace Kaaranam.Hosting;
 
@@ -206,12 +210,21 @@ internal sealed class RequestState(KaaranamRuntime runtime, HttpContext context)
             IsSameOrigin = origin is not null && IsSameOrigin(request, origin),
             Accept = Text(request.Headers.Accept),
             ContentType = request.ContentType,
-            ResponseContentType = context.Response.ContentType,
+            HasMinimalValidation = statusCode == 400 && HasMinimalValidation(context, endpoint),
             AllowedMethods = Text(context.Response.Headers.Allow),
             AntiforgeryInvalid = antiforgery is { IsValid: false },
             AntiforgeryError = antiforgery?.Error,
             Routes = new RouteLookup(Runtime.Routes, context, Path),
         };
+    }
+
+    private static bool HasMinimalValidation(HttpContext context, Endpoint? endpoint)
+    {
+#pragma warning disable ASP0029 // Marked experimental in .NET 10.
+        return endpoint?.Metadata.GetMetadata<MethodInfo>() is { } handler &&
+            context.RequestServices.GetService<IOptions<ValidationOptions>>()?.Value is { Resolvers.Count: > 0 } options &&
+            handler.GetParameters().Any(p => options.TryGetValidatableParameterInfo(p, out _));
+#pragma warning restore ASP0029
     }
 
     private static string? Text(Microsoft.Extensions.Primitives.StringValues values) =>

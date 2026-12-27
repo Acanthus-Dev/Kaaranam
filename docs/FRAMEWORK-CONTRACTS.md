@@ -4,6 +4,7 @@ These are the ASP.NET Core signals Kaaranam relies on. Most are not a promised p
 
 **How each was checked**
 
+- **Tested**: an end-to-end test in this repository covers it on .NET 10.0.16 and .NET 11.0.1
 - **Ran**: observed on .NET 10 with a prototype on 27 December 2026
 - **Source**: read in the v10.0.0 and v11.0.0 source, not run
 
@@ -11,38 +12,51 @@ These are the ASP.NET Core signals Kaaranam relies on. Most are not a promised p
 
 | Category | Level | ID | Event name | Values to read | Checked |
 | --- | --- | --- | --- | --- | --- |
-| `Microsoft.AspNetCore.Http.RequestDelegateFactory` | Debug | 2 | `InvalidJsonRequestBody` | `ParameterType`, `ParameterName`; the exception has the JSON path | Ran |
-| same | Debug | 3 | `ParameterBindingFailed` | `ParameterType`, `ParameterName`, `SourceValue` | Ran |
-| same | Debug | 4 | `RequiredParameterNotProvided` | `ParameterType`, `ParameterName`, `Source` | Source |
-| same | Debug | 5 | `ImplicitBodyNotProvided` | `ParameterName` | Ran |
-| same | Debug | 6 | `UnexpectedContentType` | `ContentType` | Source |
-| same | Debug | 7 | `UnexpectedNonFormContentType` | `ContentType` | Source |
+| `Microsoft.AspNetCore.Http.RequestDelegateFactory` | Debug | 2 | `InvalidJsonRequestBody` | `ParameterType`, `ParameterName`; the exception has the JSON path | Tested |
+| same | Debug | 3 | `ParameterBindingFailed` | `ParameterType`, `ParameterName`, `SourceValue` | Tested |
+| same | Debug | 4 | `RequiredParameterNotProvided` | `ParameterType`, `ParameterName`, `Source` | Tested |
+| same | Debug | 5 | `ImplicitBodyNotProvided` | `ParameterName` | Tested |
+| same | Debug | 6 | `UnexpectedContentType` | `ContentType` | Tested |
+| same | Debug | 7 | `UnexpectedNonFormContentType` | `ContentType` | Tested |
 | same | Debug | 8 | `InvalidFormRequestBody` | `ParameterType`, `ParameterName` | Source |
-| same | Debug | 9 | `InvalidAntiforgeryToken` | `ParameterType`, `ParameterName` | Source |
+| same | Debug | 9 | `InvalidAntiforgeryToken` | `ParameterType`, `ParameterName` | Tested |
 | same | Debug | 10 | `FormDataMappingFailed` | `ParameterType`, `ParameterName` | Source |
-| same | Debug | 11 | `UnexpectedRequestWithoutBody` | `ParameterType`, `ParameterName` | Source |
-| `Microsoft.AspNetCore.Mvc.Infrastructure.ObjectResultExecutor` | Warning | 2 | `NoFormatter` | Content types | Ran |
-| `Microsoft.AspNetCore.RateLimiting.RateLimitingMiddleware` | Debug | 1 | `RequestRejectedLimitsExceeded` | None | Ran |
-| `Microsoft.AspNetCore.Cors.Infrastructure.CorsMiddleware` | Information | 10 | `NoCorsPolicyFound` | None | Source |
-| `Microsoft.AspNetCore.HostFiltering.HostFilteringMiddleware` | Information | 6 | `NoAllowedHostMatched` | `Host` | Source |
-| same | Information | 3 | `RequestRejectedMissingHost` | `Protocol` | Source |
+| same | Debug | 11 | `UnexpectedRequestWithoutBody` | `ParameterType`, `ParameterName` | Tested |
+| `Microsoft.AspNetCore.Mvc.Infrastructure.ObjectResultExecutor` | Warning | 2 | `NoFormatter` | Content types | Tested |
+| `Microsoft.AspNetCore.RateLimiting.RateLimitingMiddleware` | Debug | 1 | `RequestRejectedLimitsExceeded` | None | Tested |
+| `Microsoft.AspNetCore.Cors.Infrastructure.CorsMiddleware` | Information | 10 | `NoCorsPolicyFound` | None | Tested |
+| `Microsoft.AspNetCore.HostFiltering.HostFilteringMiddleware` | Information | 6 | `NoAllowedHostMatched` | `Host` | Tested |
+| same | Information | 3 | `RequestRejectedMissingHost` | `Protocol` | Tested |
+| `Microsoft.AspNetCore.Http.RequestDelegateFactory` | Debug | 1 | `RequestBodyIOException` | The exception, which has the status for a body that is too large | Tested |
+| `Microsoft.AspNetCore.Mvc.Formatters.SystemTextJsonInputFormatter` | Debug | 1 | `SystemTextJsonInputException` | None. MVC wraps the `JsonException`, so this event is the reliable sign | Tested |
+| `Microsoft.AspNetCore.Diagnostics.DeveloperExceptionPageMiddleware` | Error | 1 | `UnhandledException` | The exception | Tested |
+| `Microsoft.AspNetCore.Routing.EndpointMiddleware` | Information | 0 | `ExecutingEndpoint` | None. Shows that the endpoint ran | Tested |
+| `Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware` | Information | 4 | `ExecutingEndpoint` | None. The same, for endpoints that skip the middleware between | Source |
+| `Microsoft.AspNetCore.Server.Kestrel.BadRequests` | Debug | 17 | `ConnectionBadRequest` | The exception. There is no `HttpContext` | Tested |
 | `Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware` | Debug | 1 | `RedirectingToHttps` | `redirect` | Source (v1.1) |
 
-When an app uses the Minimal API source generator, the same binding events come from a category named after the generator type, `Microsoft.AspNetCore.Http.RequestDelegateGenerator.RequestDelegateGenerator`. Confirm the exact name with a test app that turns the generator on.
+When an app uses the Minimal API source generator, the same binding events come from a category named after the generator type, `Microsoft.AspNetCore.Http.RequestDelegateGenerator.RequestDelegateGenerator`. **Tested**: the test project turns the generator on.
+
+Listening to `ExecutingEndpoint` has one visible effect. If the app itself does not log routing at Information, a stack trace on the developer page has one more line: `EndpointMiddleware.Invoke`. **Tested**
+
+Events 6 and 7 appear only when the request has a body and no `Content-Type`. A wrong type is stopped earlier, by routing's 415 endpoint.
+
+Events 8 and 10 have no rule. A response with only one of them gets "No explanation available", or K500.99 for the exception form.
+
+In Development, Minimal APIs throw a `BadHttpRequestException` in place of events 2 to 11. Its message has the same facts.
 
 ## Diagnostic events
 
-| Event | Payload | Use | Checked |
-| --- | --- | --- | --- |
-| `Microsoft.AspNetCore.Diagnostics.UnhandledException` | `httpContext`, `exception` | Developer exception page | Ran (event seen) |
-| `Microsoft.AspNetCore.Diagnostics.HandledException` | `httpContext`, `exception` | Exception handler, unless suppressed | Source |
-| `Microsoft.AspNetCore.Server.Kestrel.BadRequest` | Feature collection with `IBadRequestExceptionFeature` | Requests rejected before the app; there is no `HttpContext` | Ran (event seen) |
+Not used. Subscribing to the `DiagnosticListener` changes the app's own log: `ControllerActionInvoker` then writes `ActionMethodExecuted` at Information. **Tested** on both versions. The log events and features on this page give the same facts.
+
+Kestrel's `ConnectionBadRequest` is also logged for requests that reached the app, and again when Kestrel reads the rest of an unused body (`ConsumeAsync` in the stack). Both must be skipped.
 
 ## Items and features
 
 | Signal | Meaning |
 | --- | --- |
 | `IExceptionHandlerFeature` | `Error`, `Endpoint` and `Path` from before the handler ran |
+| `IStatusCodeReExecuteFeature` | `Endpoint` from before the status code page ran. It is removed again afterwards |
 | `IAntiforgeryValidationFeature` | `IsValid` and `Error` |
 | `IAcceptsMetadata` on an endpoint | Accepted content types |
 | `Allow` response header | Allowed methods on a 405 |
@@ -53,8 +67,8 @@ These replace the app's endpoint, so its metadata must be looked up again by pat
 
 | Display name | Meaning | Checked |
 | --- | --- | --- |
-| `405 HTTP Method Not Supported` | Path matched, method did not | Ran |
-| `415 HTTP Unsupported Media Type` | Path matched, content type did not | Ran |
+| `405 HTTP Method Not Supported` | Path matched, method did not | Tested |
+| `415 HTTP Unsupported Media Type` | Path matched, content type did not | Tested |
 | `406 HTTP Unsupported Encoding` | Content encoding negotiation failed | Source |
 
 ## Authentication and authorization
@@ -75,10 +89,11 @@ Match by type, most specific first. They come from `Microsoft.IdentityModel.Toke
 | `SecurityTokenExpiredException` | K401.3 | `Expires` |
 | `SecurityTokenNotYetValidException` | K401.3 | `NotBefore` |
 | `SecurityTokenNoExpirationException`, `SecurityTokenInvalidLifetimeException` | K401.3 | Lifetime values |
-| `SecurityTokenInvalidAudienceException` | K401.4 | `InvalidAudience` |
+| `SecurityTokenInvalidAudienceException` | K401.4 | `InvalidAudience`. **Tested**: it is empty in the current version, so the explanation names only the accepted audience |
 | `SecurityTokenInvalidIssuerException` | K401.5 | `InvalidIssuer` |
 | `SecurityTokenSignatureKeyNotFoundException`, `SecurityTokenInvalidSignatureException` | K401.6 | None |
 | Message containing `IDX20803` | K401.7 | Address of the metadata |
+| Message containing `IDX10204` or `IDX10500`, when the scheme has a `ConfigurationManager` | K401.7 | None. **Tested**: `JwtBearer` keeps the `IDX20803` failure to itself, and validation then fails because there is no issuer or key |
 
 ⚠️ Several `IDX105xx` signature messages include the token itself. Never output these messages without scrubbing them.
 
@@ -105,16 +120,21 @@ Several handlers may fail at once. The failure is then an `AggregateException`; 
 
 | Behaviour | .NET 10 | .NET 11 |
 | --- | --- | --- |
-| `UseExceptionHandler` with `BadHttpRequestException` | Responds 500 (**Ran**) | Keeps the exception's status (**Source**) |
-| Minimal API JSON error, outside Development | Empty 400 (**Ran**) | Problem details, if that service is registered (**Source**) |
+| `UseExceptionHandler` with `BadHttpRequestException` | Responds 500 (**Ran**) | Keeps the exception's status (**Tested**) |
+| Minimal API JSON error, outside Development | Empty 400 (**Ran**) | Problem details, if that service is registered (**Tested**) |
 | Endpoint filters after a binding failure | Do not run | Run, and can see the 400 |
 | Automatic cross-site request protection | None | On by default for endpoints that require antiforgery validation |
+
+### Validation in Minimal APIs
+
+A failed validation sets status 400 and logs nothing. With `AddProblemDetails()` the errors can be read from the `HttpValidationProblemDetails`. Without it there is no trace, so K400.10 is Likely for endpoints with validated parameters. **Tested**
 
 ### .NET 11 cross-site protection
 
 - It only marks the request as invalid. Reading the form later causes the 400.
 - `IAntiforgeryValidationFeature.Error` has the internal type `CsrfValidationException`. Match it by type name.
 - An origin is trusted when the CORS policy lists it **and** allows credentials. `AllowAnyOrigin` does not count.
+- The automatic protection satisfies antiforgery metadata, so a missing `UseAntiforgery()` no longer causes K500.7. **Tested**
 - An endpoint opts out with `DisableAntiforgery()`. The configuration key `DisableCsrfProtection` turns it off for the app.
 
 ## Other defaults worth knowing

@@ -1,0 +1,12 @@
+bin/
+obj/
+artifacts/
+TestResults/
+.vs/
+.idea/
+*.user
+*.suo
+*.binlog
+
+# Written by "dotnet user-jwts" in the sample
+samples/**/appsettings.Development.json

@@ -1,6 +1,6 @@
 # Start here
 
-These documents contain everything Claude Code needs to build Kaaranam. There is no package code yet.
+These documents contain everything Claude Code needs to work on Kaaranam. All tasks up to the 1.0 release candidate are built. `docs/TASKS.md` lists what still needs the owner.
 
 ## Before the first session
 
@@ -48,4 +48,7 @@ and missing tests. Report the problems before fixing them.
 | `docs/TESTING.md` | Test plan and look-alike cases |
 | `docs/TASKS.md` | Ordered tasks with acceptance checks |
 | `docs/DECISIONS.md` | Decisions made and why |
+| `docs/rules/` | One page per rule, for users of the package |
+| `docs/BENCHMARKS.md` | What the package costs per request |
+| `CHANGELOG.md` | What changed in each version |
 | `LICENSE` | MIT licence |

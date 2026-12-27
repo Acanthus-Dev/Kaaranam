@@ -3,7 +3,7 @@
 ## Request flow
 
 1. An `IStartupFilter` adds the outer middleware before everything else in the app.
-2. The outer middleware creates the evidence for this request. It stores it in `HttpContext.Features` and in an `AsyncLocal`, so the log listener can find it.
+2. The outer middleware creates a small state holder for this request. The evidence in it is created only when the first fact arrives. The holder is stored in `HttpContext.Features` and in an `AsyncLocal`, so the log listener can find it.
 3. The app runs normally. Collectors add evidence as the framework reports it.
 4. The engine turns the status code and evidence into an explanation.
 5. Masking is applied. Outputs write the result.
@@ -32,8 +32,8 @@
 | Routing | Reads `GetEndpoint()` and the registered `EndpointDataSource` | Endpoint, route pattern, built-in 405 and 415 endpoints |
 | Framework logs | Private `ILoggerProvider` | Selected events only, listed in `FRAMEWORK-CONTRACTS.md` |
 | MVC result | Global `IAlwaysRunResultFilter`, running first | Result type and model state errors |
-| Exceptions | Outer catch, `IExceptionHandlerFeature`, diagnostic event | Original exception and endpoint |
-| Server | `DiagnosticListener` | Kestrel bad requests that never reach the app |
+| Exceptions | Outer catch, `IExceptionHandlerFeature`, problem details context, developer page log event | Original exception and endpoint |
+| Server | Framework logs: Kestrel `ConnectionBadRequest` | Kestrel bad requests that never reach the app |
 
 ## Attaching the decorators
 
@@ -48,6 +48,7 @@
 - Do not change the app's own log levels or providers. Its console must not become noisier.
 - Accept only the listed category and event name pairs. Ignore everything else without formatting it.
 - Never capture the `Kaaranam` category, to avoid loops.
+- **Do not subscribe to the `DiagnosticListener`.** As soon as anything listens, MVC takes another path and writes an extra `ActionMethodExecuted` line to the app's own log.
 - Read structured values from the log state by name. Do not parse the formatted text.
 
 ## Finding the producer
@@ -69,8 +70,11 @@ CORS is evaluated separately on every request with an `Origin` header. Its resul
 1. Run the enabled rules for that producer and status code.
 2. Order by confidence: Certain, Likely, Hint.
 3. Within one level, the more specific rule wins. Each rule declares a specificity number.
-4. An app's custom rule wins a tie against a built-in rule.
-5. If nothing matches, use the "None" result.
+4. An app's custom rule wins against a built-in rule of the same confidence, whatever the specificity.
+5. **Fallback rules** run only if nothing else matched. They are K400.10, K401.10, K401.11, K403.7, K404.1, K500.99 and KAPP.1. Without this step, "Certain before Likely" would let K500.99 hide K500.6.
+6. If nothing matches, use the "None" result. Its rule ID in the log is `KNONE`.
+
+"Endpoint ran" is read from the `ExecutingEndpoint` log event. Without it, a middleware that stops the request after routing would be blamed on the endpoint.
 
 ## Timing
 
@@ -90,10 +94,14 @@ Cache the result and recompute only when new evidence has arrived. If the final 
 | --- | --- | --- |
 | `UseExceptionHandler` clears the endpoint | A 500 looks like "no route matched" | Take the endpoint from `IExceptionHandlerFeature` |
 | An app's `IExceptionHandler` that handles the error suppresses the diagnostic event | The exception seems to be missing | Read `IExceptionHandlerFeature` |
-| With the developer exception page, the prototype's outer middleware did not see that feature | The exception seems to be missing | Read the `UnhandledException` diagnostic event |
+| With the developer exception page, the prototype's outer middleware did not see that feature | The exception seems to be missing | Read the `UnhandledException` log event, which comes before the page is written |
 | With no handler, the exception escapes and the server resets the response | Header and body are lost | Log only |
 | On .NET 10, `UseExceptionHandler` turns `BadHttpRequestException` into 500. .NET 11 keeps its status | The same bad request gives 500 or 400 | Read `BadHttpRequestException.StatusCode` before looking at the response status |
 | In Development, Minimal API binding failures throw instead of only logging | Different evidence for the same mistake | Rules accept both forms |
+| An empty response starts after the outer middleware has ended | The evidence is gone when `OnStarting` runs | Write the header at the end of the middleware when the response has not started |
+| Error pages run the pipeline a second time | The endpoint is that of the error page | Keep the first endpoint, or read it from the exception or re-execute feature |
+| Browsers send `Origin` on same-origin `POST` requests | A CORS rule would match without a CORS problem | Ignore requests whose origin has the same host |
+| Kestrel reports a bad request also for requests that reached the app, and while it reads an unused body | The same problem is reported twice | Skip exceptions that passed the outer middleware or came from Kestrel's body drain |
 | A blocked CORS call is often 200 on the server | It looks successful | Evaluate CORS on every request with an `Origin` |
 
 ## Projects

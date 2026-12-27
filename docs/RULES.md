@@ -19,14 +19,16 @@ Each rule is one class with a permanent ID. This file is the source of truth for
 | --- | --- | --- | --- | --- | --- |
 | K400.1 | `ParameterBindingFailed` | C | 0.1 | Parameter `{name:N}` expects `{type:N}`, but got `{value:I}` | Send a valid `{type:N}`, or change the parameter type |
 | K400.2 | `RequiredParameterNotProvided` | C | 0.1 | Required parameter `{name:N}` was not sent in the `{source:N}` | Send it, or make the parameter nullable |
-| K400.3 | `InvalidJsonRequestBody`; or an MVC model error whose exception is `JsonException` | C | 0.1 | The JSON body is invalid at `{path:N}` | Correct that field's type or the JSON syntax |
+| K400.3 | `InvalidJsonRequestBody`; or the `SystemTextJsonInputException` log event in MVC | C | 0.1 | The JSON body is invalid at `{path:N}` | Correct that field's type or the JSON syntax |
 | K400.4 | `ImplicitBodyNotProvided`, `UnexpectedRequestWithoutBody`, or an MVC model error for an empty body | C | 0.1 | No request body was sent for `{name:N}` | Send a body with `Content-Type: application/json`. If `{name:N}` is a service, register it |
 | K400.5 | MVC result with invalid model state and no `JsonException`; or `HttpValidationProblemDetails` from Minimal API validation | C | 0.1 | Validation failed for: `{fields:N}` | List each field with its message |
 | K400.6 | `InvalidAntiforgeryToken`, `IAntiforgeryValidationFailedResult`, or antiforgery feature `IsValid = false` with an error other than K400.7's | C | 0.1 | The antiforgery token is missing or invalid | Send the token. For APIs that use bearer tokens, call `DisableAntiforgery()` |
 | K400.7 | Antiforgery feature `IsValid = false` and the error's type name is `CsrfValidationException` | C | 1.0 | .NET 11 blocked this form post because it came from another site: `{origin:C}` | Add the origin to a CORS policy that also allows credentials, or call `DisableAntiforgery()` if the endpoint does not use cookies |
 | K400.8 | `NoAllowedHostMatched` or `RequestRejectedMissingHost` | C | 1.0 | Host `{host:I}` is not in `AllowedHosts` | Add it to `AllowedHosts` |
-| K400.9 | Kestrel `BadRequest` event with status 400 | C | 1.0 | The server rejected a malformed request: `{reason:X}` | Check the client or proxy. If it is a TLS error, use the `https` address |
+| K400.9 | Kestrel `ConnectionBadRequest` event with status 400 | C | 1.0 | The server rejected a malformed request: `{reason:X}` | Check the client or proxy. If it is a TLS error, use the `https` address |
 | K400.10 | Status 400, endpoint ran, and no other 400 rule matched | C | 0.1 | `{endpoint:N}` returned 400 itself | Look in that handler |
+
+K400.10 is Likely when the endpoint has Minimal API parameters with validation, because a failed validation leaves no trace without `AddProblemDetails()`.
 
 ## 401 Unauthorized
 
@@ -44,7 +46,7 @@ Each rule is one class with a permanent ID. This file is the source of truth for
 | K401.10 | Status 401, endpoint ran, no challenge | C | 0.1 | `{endpoint:N}` returned 401 itself | Look in that handler |
 | K401.11 | Challenged; a scheme failed with an exception that no more specific rule explains | C | 0.1 | Scheme `{scheme:N}` rejected the credentials: `{message:X}` | For JWT, add `Kaaranam.JwtBearer` for a full explanation |
 
-K401.11 has the lowest specificity of the challenge rules, so K401.3 to K401.7 replace it when the JWT package is installed.
+K401.11 is a fallback, so K401.3 to K401.7 replace it when the JWT package is installed. K401.7 also replaces K401.5 and K401.6, because without the provider's settings those checks always fail.
 
 ## 403 Forbidden
 
@@ -52,7 +54,7 @@ K401.11 has the lowest specificity of the challenge rules, so K401.3 to K401.7 r
 | --- | --- | --- | --- | --- | --- |
 | K403.1 | A failed `RolesAuthorizationRequirement`, and K403.3 does not match | C | 0.1 | This needs one of these roles: `{roles:C}` | Give the user a role, or change the policy |
 | K403.2 | A failed `ClaimsAuthorizationRequirement` | C | 0.1 | This needs claim `{type:C}`, with one of: `{values:C}` | Add the claim to the token, or change the policy |
-| K403.3 | A failed role requirement, and the user has a claim named `role`, `roles` or the standard role URI with an accepted value | L | 0.1 | The user has the role in claim `{claim:N}`, but the app reads roles from `{roleType:N}` | Set `RoleClaimType` to `{claim:N}` |
+| K403.3 | A failed role requirement, and the user has a claim named `role`, `roles` or the standard role URI with an accepted value | L | 0.1 | The user has the role in claim `{claim:C}`, but the app reads roles from `{roleType:C}` | Set `RoleClaimType` to `{claim:C}` |
 | K403.4 | Any other failed requirement, or an explicit fail | C | 0.1 | Requirement `{requirement:N}` was not met: `{reasons:X}` | Look in its handler. Suggest `context.Fail(reason)` when there is no reason |
 | K403.5 | MVC result 403 on an HTTP request to an action with `RequireHttpsAttribute` | L | 1.0 | This action accepts HTTPS only | Call the `https` address |
 | K403.6 | Status 403, WebSocket request with an `Origin`, no endpoint ran | L | 1.0 | WebSocket origin `{origin:C}` is not allowed | Add it to `WebSocketOptions.AllowedOrigins` |
@@ -92,6 +94,8 @@ If several requirements failed, explain the first and list the rest.
 | KCORS.3 | `Origin` differs from the request's own scheme and host, CORS was never evaluated, and status is 400 or higher | L | 0.1 | The browser will report a CORS error, but the real problem is the main explanation above | Fix that first. Then place `UseCors()` before the middleware that rejected the request |
 | KCORS.4 | `NoCorsPolicyFound` | C | 0.1 | CORS ran, but no policy was found | Add a default policy, or correct the policy name |
 
+KCORS.1 and KCORS.3 ignore same-origin requests: the origin has the same host as the request, or the browser sent `Sec-Fetch-Site: same-origin`.
+
 KCORS.3 is always a linked cause, never the main one. Behind a proxy the app may see a different scheme or host, which is why it is only Likely.
 
 ## 429 and 503
@@ -112,7 +116,7 @@ Look through wrapped exceptions (`InnerException` and `AggregateException`) to t
 | K500.3 | JSON object cycle | C | 1.0 | The returned object refers back to itself | Return a DTO, or set `ReferenceHandler.IgnoreCycles` |
 | K500.4 | PostgreSQL rejects a non-UTC date | C | 1.0 | PostgreSQL `timestamptz` accepts only UTC dates | Use `DateTime.UtcNow`, or convert with `ToUniversalTime()` |
 | K500.5 | One `DbContext` used twice at once | C | 1.0 | Two operations ran on the same `DbContext` together | Await each call, or use `IDbContextFactory` |
-| K500.6 | Root exception derives from `DbException`, or is a timeout inside one | L | 1.0 | The database call failed: `{message:X}` | Check the server, the connection and the query |
+| K500.6 | Root exception derives from `DbException`, or is a socket, I/O or timeout error inside one | L | 1.0 | The database call failed: `{message:X}` | Check the server, the connection and the query |
 | K500.7 | Middleware missing for endpoint metadata | C | 1.0 | `{endpoint:N}` needs `{middleware:N}`, which is not in the pipeline | Add that line, between routing and endpoints |
 | K500.8 | No default scheme | C | 1.0 | No default authentication scheme is set | `AddAuthentication("<scheme>")` |
 | K500.9 | Two routes match | C | 1.0 | More than one route matches: `{routes:N}` | Change one route or its method |

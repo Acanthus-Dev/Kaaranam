@@ -101,6 +101,25 @@ public sealed class LicenceExpiredRule : IResponseRule
 | `Explanation` | Result, with `Certain`, `Likely` and `Hint` factory methods and an optional code sample |
 | `Confidence` | `Certain`, `Likely`, `Hint` |
 
+### Approved for 1.0
+
+Every public member of the two packages, approved by the owner on 27 December 2026. Each of them is a promise after 1.0.
+
+| Type | Members |
+| --- | --- |
+| `KaaranamServiceCollectionExtensions` | `AddKaaranam(Action<KaaranamOptions>? configure = null)`, `AddKaaranamRule<TRule>()` |
+| `KaaranamJwtBearerExtensions` | `AddKaaranamJwtBearer()` |
+| `KaaranamOptions` | `Enabled`, `Output`, `Masking`, `IgnoredPaths`, `IgnoredStatusCodes`, `DisabledRules` |
+| `KaaranamOutputOptions` | `Log`, `ResponseHeader`, `ResponseBody`, `CodeSamples`, `Hints`, `RepeatWindow` |
+| `KaaranamMaskingOptions` | `Level`, `Fields`, `ClaimTypes`, `Patterns` |
+| `MaskingLevel` | `Off`, `Standard`, `Strict` |
+| `Confidence` | `Certain`, `Likely`, `Hint` |
+| `IResponseRule` | `Id`, `Explain(ResponseEvidence)` |
+| `Explanation` | `Certain(…)`, `Likely(…)`, `Hint(…)`, `Confidence`, `Why`, `Fix`, `CodeSample` |
+| `ResponseEvidence` | `StatusCode`, `Method`, `Path`, `RoutePattern`, `EndpointName`, `EndpointRan`, `Exception`, `AuthenticationSchemes`, `AuthenticationFailed`, `Challenged`, `Forbidden`, `FailedRequirements`, `Origin`, `OriginAllowed`, `BindingFailure` |
+
+The extension methods are in the namespace `Microsoft.Extensions.DependencyInjection`, and everything else is in `Kaaranam`. A test keeps this table equal to the code.
+
 `ResponseEvidence` never exposes raw tokens, cookies or bodies. Built-in rules and custom rules use the same interface.
 
 ## Packages

@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <IsPackable>true</IsPackable>
+    <PackageId>Kaaranam.JwtBearer</PackageId>
+    <Description>Adds JWT explanations to Kaaranam: expired tokens, wrong audience, wrong issuer and signature problems.</Description>
+    <PackageTags>aspnetcore;diagnostics;jwt;bearer;401;authentication</PackageTags>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
+    <ProjectReference Include="../Kaaranam.AspNetCore/Kaaranam.AspNetCore.csproj" />
+    <InternalsVisibleTo Include="Kaaranam.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="../../README.md" Pack="true" PackagePath="/" />
+    <None Include="../../icon.png" Pack="true" PackagePath="/" />
+  </ItemGroup>
+
+  <!-- This package uses internals of Kaaranam.AspNetCore, so both must have exactly the same version. -->
+  <Target Name="UseExactKaaranamVersion" AfterTargets="_GetProjectReferenceVersions">
+    <ItemGroup>
+      <_ExactReference Include="@(_ProjectReferencesWithVersions)" />
+      <_ProjectReferencesWithVersions Remove="@(_ProjectReferencesWithVersions)" />
+      <_ProjectReferencesWithVersions Include="@(_ExactReference)" ProjectVersion="[%(_ExactReference.ProjectVersion)]" />
+    </ItemGroup>
+  </Target>
+
+</Project>

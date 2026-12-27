@@ -1,0 +1,16 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Kaaranam.AspNetCore/Kaaranam.AspNetCore.csproj" />
+    <Project Path="src/Kaaranam.JwtBearer/Kaaranam.JwtBearer.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Kaaranam.TestApp/Kaaranam.TestApp.csproj" />
+    <Project Path="tests/Kaaranam.Tests/Kaaranam.Tests.csproj" />
+  </Folder>
+  <Folder Name="/samples/">
+    <Project Path="samples/Kaaranam.Sample/Kaaranam.Sample.csproj" />
+  </Folder>
+  <Folder Name="/benchmarks/">
+    <Project Path="benchmarks/Kaaranam.Benchmarks/Kaaranam.Benchmarks.csproj" />
+  </Folder>
+</Solution>

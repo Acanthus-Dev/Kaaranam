@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- The README explains the problem, with examples, defaults, safety and limits.
+
 ## 0.1.0-preview.1 (27 December 2026)
 
 First preview, for .NET 10 and .NET 11.

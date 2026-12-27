@@ -1,10 +1,49 @@
 # Kaaranam
 
-**Why did I get this response?** Kaaranam tells you, for ASP.NET Core.
+**Why did I get this response?** Kaaranam answers that question for every error your ASP.NET Core app sends: the cause, the evidence and the fix.
 
 > Status: preview. Details can still change before version 1.0.
 
-காரணம் (*kaaranam*) means "reason" in Tamil. The package explains why your app sent a 400, 401, 403, 404, 500 or a CORS error, and how to fix it.
+காரணம் (*kaaranam*) means "reason" in Tamil.
+
+- [The problem](#the-problem)
+- [What Kaaranam does](#what-kaaranam-does)
+- [Set up](#set-up)
+- [Examples](#examples)
+- [What it explains](#what-it-explains)
+- [Development and production](#development-and-production)
+- [Safety and privacy](#safety-and-privacy)
+- [Options](#options)
+- [Your own rules](#your-own-rules)
+- [Performance](#performance)
+- [Limits](#limits)
+
+## The problem
+
+You call your own API and get this:
+
+```
+HTTP/1.1 403 Forbidden
+```
+
+The body is empty. The log is empty too. Which role was missing? Was it a role, a claim, or a custom requirement? Did the token arrive at all? The response does not say.
+
+This happens because ASP.NET Core decides many responses before your code runs. Routing, authentication, authorization, model binding, CORS and rate limiting can each end a request, and they say very little about the reason:
+
+| What happens | What ASP.NET Core tells you |
+| --- | --- |
+| The user does not have the role | `403`, empty body |
+| A route constraint such as `{id:int}` is not met | `404`, empty body, the same as for a wrong address |
+| The token was issued for another API | `401`, with `The audience '(null)' is invalid` in a header |
+| The origin is not in the CORS policy | `200` on the server, and "blocked by CORS policy" in the browser |
+
+In a new project, the log does not help with any of these four. The project template sets `Microsoft.AspNetCore` to `Warning`, and the framework writes its hints at a lower level. If you turn those logs on, you get many lines for each request, and you have to find and combine the right ones yourself.
+
+So you guess, add breakpoints, decode tokens by hand, and search the web for an error with a dozen possible causes.
+
+## What Kaaranam does
+
+ASP.NET Core knows the reason at the moment it decides. Kaaranam collects those facts while the request runs, compares them with more than 50 rules, and writes one explanation:
 
 ```
 403 GET /reports   K403.1   Certain
@@ -14,24 +53,101 @@ Fix:  Give the user a role, or change the policy
           o.AddPolicy("<policy>", p => p.RequireRole("<role>")));
 ```
 
+| Part | Meaning |
+| --- | --- |
+| `K403.1` | The rule. Each one has [a page](https://github.com/Acanthus-Dev/Kaaranam/blob/main/docs/rules/README.md) with the cause, the evidence and the fix. IDs never change, so you can search for them |
+| `Certain` | The framework reported this exact cause |
+| `Likely` | The evidence fits, but another cause is possible. The text then starts with "Probably" |
+| `Why` and `Fix` | What happened, and what to change. In Development, often with a code sample |
+
+If no rule matches, Kaaranam says so and shows the evidence. It does not invent a reason.
+
 ## Set up
+
+You need .NET 10 or .NET 11.
+
+**1. Install the package**
 
 ```
 dotnet add package Acanthus.Kaaranam.AspNetCore --prerelease
+```
+
+If your app uses JWT bearer tokens, add this one too. It explains expired tokens, wrong audiences, wrong issuers and signature problems:
+
+```
 dotnet add package Acanthus.Kaaranam.JwtBearer --prerelease
 ```
 
-The second package is optional. It explains JWT problems.
+**2. Register it**
+
+Put it after your calls to `AddAuthentication`, `AddAuthorization`, `AddCors` and `AddControllers`:
 
 ```csharp
-// after AddAuthentication, AddAuthorization, AddCors and AddControllers
 builder.Services.AddKaaranam();
-builder.Services.AddKaaranamJwtBearer(); // optional, from Acanthus.Kaaranam.JwtBearer
+builder.Services.AddKaaranamJwtBearer(); // only with the JwtBearer package
 ```
 
-There is no `app.Use…` call. Run your app, and read the explanations in the console. In Development they are also in the response: the rule ID in the `X-Kaaranam` header, and a `kaaranam` field in problem details.
+There is no `app.Use…` call.
 
-## Try the sample
+**3. Run your app**
+
+Send a request that fails, and read the explanation in the console. In Development it is also in the response.
+
+If you do not see it, check your log settings. Explanations of 4xx responses have the level `Information`, in the category `Kaaranam`:
+
+```json
+{
+  "Logging": { "LogLevel": { "Default": "Warning", "Kaaranam": "Information" } }
+}
+```
+
+## Examples
+
+These come from the [sample app](https://github.com/Acanthus-Dev/Kaaranam/blob/main/samples/Kaaranam.Sample/Program.cs), running in Development.
+
+**401: the token is for another API**
+
+```
+401 GET /reports   K401.4   Certain
+Why:  The token is for another audience; this app accepts http://localhost
+Fix:  Request a token for this API, or correct ValidAudience
+```
+
+**404: the address is right, the value is not**
+
+```
+404 GET /o***   K404.2   Certain
+Why:  The path fits /orders/{id:int}, but the value of id does not meet int
+Fix:  Send a valid value, or change the constraint
+```
+
+The path is partly hidden, because paths can contain personal data.
+
+**400: one field in the JSON is wrong**
+
+```
+400 POST /orders   K400.3   Certain
+Why:  The JSON body is invalid at $.quantity
+Fix:  Correct that field's type or the JSON syntax
+```
+
+**200, but the browser reports a CORS error**
+
+```
+200 GET /   KCORS.1   Certain
+Why:  Origin https://admin.example is not in the CORS policy, so the browser blocks the response
+Fix:  Add that exact origin, with scheme and port and no trailing slash
+```
+
+**500: a service is not registered**
+
+```
+500 GET /broken   K500.1   Certain
+Why:  IReportStore is not registered; it is needed by GET /broken
+Fix:  builder.Services.AddScoped<IReportStore, …>()
+```
+
+To try them yourself:
 
 ```
 git clone https://github.com/Acanthus-Dev/Kaaranam
@@ -39,25 +155,87 @@ cd Kaaranam
 dotnet run --project samples/Kaaranam.Sample --framework net10.0
 ```
 
-The first lines of `samples/Kaaranam.Sample/Program.cs` list the addresses to open.
+The first lines of the sample's `Program.cs` list the addresses to open.
 
 ## What it explains
 
+It works with controllers, Minimal APIs, MVC and Razor Pages.
+
 | You see | It can tell you |
 | --- | --- |
-| 400 with an empty body | Which parameter or JSON field was wrong |
-| 401 with a valid-looking token | Wrong scheme, audience, issuer, or an expired token |
-| 403 | The role or claim that is missing |
-| 404 | No route, a failed route constraint, or an item that was not found |
-| 503 | That your own rate limiter sent it |
-| "Blocked by CORS policy" | The origin to add, or the real error hidden behind it |
-| 500 | The root cause, such as a service that is not registered |
+| 400 | The parameter or JSON field that was wrong, failed validation, a missing antiforgery token, or a host name that is not allowed |
+| 401 | That no credentials arrived, or a wrong scheme. With the JwtBearer package: an expired token, a wrong audience, issuer or signature |
+| 403 | The role, claim or requirement that was not met |
+| 404 | No matching route, a failed route constraint, or an endpoint that did not find the item |
+| 405, 406, 413, 415 | The allowed methods, the accepted types, or the size limit that was reached |
+| 500 | The root cause, such as a missing service, a JSON cycle, a `DbContext` used twice at once, or a non-UTC date for PostgreSQL |
+| 503 | That your own rate limiter or health check sent it |
+| "Blocked by CORS policy" | The origin, method or header to add, or the real error hidden behind it |
 
-Audience, issuer and expiry details need the optional `Acanthus.Kaaranam.JwtBearer` package.
+[All rules](https://github.com/Acanthus-Dev/Kaaranam/blob/main/docs/rules/README.md)
 
-Each explanation has a rule ID. [One page per rule](https://github.com/Acanthus-Dev/Kaaranam/blob/main/docs/rules/README.md) describes the cause, the evidence and the fix. "Certain" means that the framework reported this exact cause. "Likely" means that another cause is possible.
+## Development and production
+
+The defaults follow the environment:
+
+| | Development | Everywhere else |
+| --- | --- | --- |
+| Log | Several lines, with a code sample | One structured line |
+| `X-Kaaranam` response header | On | Off |
+| `kaaranam` field in the response body | On | Off |
+| Masking | Standard | Strict |
+| The same rule on the same route | Logged every time | Logged once in 60 seconds |
+
+In Development, the response itself carries the explanation:
+
+```
+HTTP/1.1 403 Forbidden
+Content-Type: application/problem+json
+X-Kaaranam: K403.1
+
+{
+  "type": "https://tools.ietf.org/html/rfc9110#section-15.5.4",
+  "title": "Forbidden",
+  "status": 403,
+  "kaaranam": {
+    "rule": "K403.1",
+    "confidence": "certain",
+    "why": "This needs one of these roles: Manager",
+    "fix": "Give the user a role, or change the policy",
+    "linked": []
+  }
+}
+```
+
+Only an empty error response gets a new body, and problem details get an extra field. Any other body stays as it is.
+
+In production, the same request gives one log line. It does not name the role, and the caller sees nothing extra:
+
+```
+403 GET /reports K403.1 Certain. Why: This needs a role that the user does not have. Fix: Give the user a role, or change the policy. TraceId: …
+```
+
+The line has structured values such as `RuleId`, `StatusCode`, `Route` and `TraceId`, so you can filter and count by them in your log system.
+
+## Safety and privacy
+
+- **It does not change your app.** Status codes, redirects, decisions and existing bodies stay the same. Exceptions are rethrown unchanged.
+- **It does not break requests.** An error inside Kaaranam is caught and logged, and the request continues.
+- **It hides secrets.** Tokens, cookies, passwords, private keys and connection string secrets are hidden at every masking level, also inside exception messages.
+- **It does not read request bodies.**
+- **It keeps everything in your app.** Nothing is sent to any external service, and evidence is dropped when the request ends.
+
+There are three masking levels:
+
+| Level | Secrets | Personal data and submitted values | Configuration, such as role names |
+| --- | --- | --- | --- |
+| `Strict` | Hidden | Hidden | Hidden |
+| `Standard` | Hidden | Partly hidden | Shown |
+| `Off` | Hidden | Shown | Shown |
 
 ## Options
+
+Every default can be changed in code:
 
 ```csharp
 builder.Services.AddKaaranam(options =>
@@ -70,9 +248,25 @@ builder.Services.AddKaaranam(options =>
 });
 ```
 
-`MaskingLevel` is in the namespace `Kaaranam`. The same settings can be in the `Kaaranam` section of `appsettings.json`. [All options](https://github.com/Acanthus-Dev/Kaaranam/blob/main/docs/API.md#options)
+`MaskingLevel` is in the namespace `Kaaranam`. The same settings can be in `appsettings.json`:
+
+```json
+{
+  "Kaaranam": {
+    "Output": { "ResponseBody": false },
+    "Masking": { "Level": "Strict", "Fields": [ "employeeCode" ] },
+    "IgnoredPaths": [ "/health" ]
+  }
+}
+```
+
+If you turn on the header or the body outside Development, your callers can see the explanations. Kaaranam logs a warning about that at startup.
+
+[All options](https://github.com/Acanthus-Dev/Kaaranam/blob/main/docs/API.md#options)
 
 ## Your own rules
+
+Your app has its own reasons for an error. Add a rule for them:
 
 ```csharp
 builder.Services.AddKaaranamRule<LicenceExpiredRule>();
@@ -88,18 +282,27 @@ public sealed class LicenceExpiredRule : IResponseRule
 }
 ```
 
-## Safe by default
+```
+402 GET /licence   ACME402.1   Certain
+Why:  The customer's licence has expired
+Fix:  Renew it in the admin portal
+```
 
-- It never changes a status code or a decision.
-- Tokens, cookies and passwords are always hidden.
-- Outside Development, explanations go to your logs only, unless you choose otherwise.
-- Nothing is sent to any external service.
-- An error inside Kaaranam is logged once, and never reaches your app.
+## Performance
 
-## Requirements
+In our measurements, Kaaranam adds 1 to 2.3 µs and about 1.1 KB to a successful request, and 4 to 8 µs to a failing one. [How this was measured](https://github.com/Acanthus-Dev/Kaaranam/blob/main/docs/BENCHMARKS.md)
 
-.NET 10 or .NET 11.
+## Limits
+
+- There are no rules for Blazor, SignalR and gRPC. They keep working as before.
+- Responses that IIS, nginx or a gateway creates never reach your app, so Kaaranam cannot explain them.
+- Outgoing `HttpClient` calls are not covered yet.
+- Native AOT and trimming are not supported.
+
+## Feedback
+
+Did you get a wrong explanation, or none? Please [open an issue](https://github.com/Acanthus-Dev/Kaaranam/issues) with the rule ID and the status code. Remove private data first.
 
 ## Licence
 
-MIT
+[MIT](https://github.com/Acanthus-Dev/Kaaranam/blob/main/LICENSE)

@@ -17,6 +17,14 @@ public partial class SafetyTests
     [GeneratedRegex("00-[0-9a-f]{32}-[0-9a-f]{16}-[0-9]{2}|0H[A-Z0-9]{11}(:[0-9A-F]{8})?")]
     private static partial Regex TraceIds();
 
+    /// <summary>
+    /// Removes what differs between two runs of the same app: trace IDs, antiforgery tokens, ports, and the framework's
+    /// own lines in a stack trace. The runtime inlines those methods or not, depending on how often they ran before.
+    /// </summary>
+    private static string Normalize(string body) => Regex.Replace(
+        TraceIds().Replace(body, "id"),
+        "value=\"CfDJ8[^\"]+\"|127\\.0\\.0\\.1:[0-9]+|^   at (Microsoft|System|lambda_method)[^\n]*\n", "", RegexOptions.Multiline);
+
     private static readonly (HttpMethod Method, string Path, Action<HttpRequestMessage>? Configure)[] _requests =
     [
         (HttpMethod.Get, "/", null),
@@ -126,8 +134,7 @@ public partial class SafetyTests
                     .Where(h => h.Key is not ("Date" or "Set-Cookie"))
                     .Select(h => h.Key + "=" + string.Join(',', h.Value));
 
-                // An antiforgery token, a port and the number of a compiled method differ on every run.
-                string normal = Regex.Replace(TraceIds().Replace(body, "id"), "value=\"CfDJ8[^\"]+\"|127\\.0\\.0\\.1:[0-9]+|lambda_method[0-9]+", "x");
+                string normal = Normalize(body);
                 headers = headers.Where(h => !normal.Contains("__RequestVerificationToken") || !h.StartsWith("Content-Length"));
                 if (setup == Setup.A)
                 {
@@ -143,6 +150,48 @@ public partial class SafetyTests
             record.AddRange(app.Logs.All.Where(e => e.Category is not "Kaaranam" && !e.Category.StartsWith("Microsoft.Hosting") &&
                     !e.Category.StartsWith("Microsoft.AspNetCore.Hosting") && !e.Category.StartsWith("Microsoft.EntityFrameworkCore"))
                 .Select(e => $"{e.Category} {e.Level} {e.Event}").Order(StringComparer.Ordinal));
+            return record;
+        }
+    }
+
+    [Theory]
+    [InlineData("Development")]
+    [InlineData("Production")]
+    public async Task App_without_authentication_and_cors_behaves_the_same(string environment)
+    {
+        List<string> with = await RecordAsync(true);
+        List<string> without = await RecordAsync(false);
+
+        Assert.Equal(string.Join("\n\n", without), string.Join("\n\n", with));
+
+        async Task<List<string>> RecordAsync(bool useKaaranam)
+        {
+            WebApplicationBuilder builder = WebApplication.CreateBuilder(new WebApplicationOptions { EnvironmentName = environment });
+            builder.WebHost.UseTestServer();
+            builder.Logging.ClearProviders();
+            if (useKaaranam)
+            {
+                builder.Services.AddKaaranam(o =>
+                {
+                    o.Output.ResponseHeader = false;
+                    o.Output.ResponseBody = false;
+                });
+            }
+
+            await using WebApplication app = builder.Build();
+            app.MapGet("/", () => "ok");
+            app.MapGet("/count", (int count) => count);
+            app.MapGet("/conflict", () => Results.Conflict("text"));
+            await app.StartAsync();
+            using HttpClient client = app.GetTestClient();
+            var record = new List<string>();
+            foreach (string path in new[] { "/", "/count?count=1", "/count", "/conflict", "/missing" })
+            {
+                using HttpResponseMessage response = await client.GetAsync(path);
+                string body = Normalize(await response.Content.ReadAsStringAsync());
+                record.Add($"{path} {(int)response.StatusCode} {response.Headers} {response.Content.Headers.ContentType} {body}");
+            }
+
             return record;
         }
     }

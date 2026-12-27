@@ -1,3 +1,4 @@
+using System.Reflection;
 using System.Text.RegularExpressions;
 using Kaaranam.Engine;
 using Kaaranam.Rules;
@@ -54,6 +55,29 @@ public partial class DocumentationTests
             {
                 Assert.Contains(section, text);
             }
+        }
+    }
+
+    [Fact]
+    public void Public_api_is_what_the_document_lists()
+    {
+        string document = File.ReadAllText(Path.Combine(_root, "docs", "API.md"));
+        document = document[document.IndexOf("### For approval", StringComparison.Ordinal)..];
+        var documented = Regex.Matches(document, @"^\| `(\w+)` \| (.+) \|$", RegexOptions.Multiline)
+            .ToDictionary(
+                m => m.Groups[1].Value,
+                m => Regex.Matches(m.Groups[2].Value, @"`(\w+)").Select(n => n.Groups[1].Value).Order(StringComparer.Ordinal).ToArray());
+
+        Type[] types = [.. typeof(KaaranamOptions).Assembly.GetExportedTypes(), .. typeof(KaaranamJwtBearerExtensions).Assembly.GetExportedTypes()];
+        var built = types.ToDictionary(t => t.Name, t => t
+            .GetMembers(BindingFlags.Public | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly)
+            .Where(m => m is not ConstructorInfo and not MethodBase { IsSpecialName: true } && m is not FieldInfo { IsSpecialName: true })
+            .Select(m => m.Name).Distinct().Order(StringComparer.Ordinal).ToArray());
+
+        Assert.Equal(documented.Keys.Order(), built.Keys.Order());
+        foreach ((string type, string[] members) in built)
+        {
+            Assert.Equal(documented[type], members);
         }
     }
 }

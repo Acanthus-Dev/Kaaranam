@@ -28,14 +28,14 @@ Development format:
 
 ```
 403 GET /reports   K403.1   Certain
-Why:  this needs one of these roles: Manager
-Fix:  give the user a role, or change the policy
+Why:  This needs one of these roles: Manager
+Fix:  Give the user a role, or change the policy
       builder.Services.AddAuthorization(o =>
-          o.AddPolicy("reports", p => p.RequireRole("Manager")));
-Also: KCORS.3  the browser will report a CORS error, but fix the 403 first
+          o.AddPolicy("<policy>", p => p.RequireRole("<role>")));
+Also: KCORS.3  The browser will report a CORS error, but the real problem is the main explanation above
 ```
 
-Structured values, in every environment: `RuleId`, `Confidence`, `StatusCode`, `Method`, `Route`, `Why`, `Fix`, `LinkedRules`, `TraceId`. Use the route pattern, not the raw path, whenever an endpoint is known.
+Structured values, in every environment: `RuleId`, `Confidence`, `StatusCode`, `Method`, `Route`, `Why`, `Fix`, `LinkedRules`, `TraceId`. When present: `Evidence`, `CodeSample` and `Skipped`. `RuleId` is `KNONE` when nothing matched. Use the route pattern, not the raw path, whenever an endpoint is known.
 
 **Repeat suppression** stops scanners from filling production logs. The same rule on the same route is logged once per window. The next entry says how many were skipped. Limit the number of tracked entries, so memory cannot grow without bound.
 
@@ -72,10 +72,17 @@ Add one field, `kaaranam`, to problem details:
 | Exception with no handler | Yes | No | No |
 | Rejected by Kestrel | Yes | No | No |
 | 204, 304 or `HEAD` | Yes | Yes | No |
+| The caller has disconnected | No | No | No |
 
 A new body is written only when all of these are true: the response has not started, the status is 400 or higher, no `Content-Length` is set, and the `Accept` header does not list `text/html`.
 
-For existing problem details there are two routes. MVC results are changed in the result filter. All others use `ProblemDetailsOptions.CustomizeProblemDetails`, after calling the app's own callback. Neither route has been tested yet; prove them early in milestone M5.
+For existing problem details there are two routes. MVC results are changed in the result filter. All others use `ProblemDetailsOptions.CustomizeProblemDetails`, after calling the app's own callback. Both routes are tested on .NET 10 and .NET 11:
+
+| Source of the problem details | Extra field |
+| --- | --- |
+| Controllers: `[ApiController]`, `Problem()`, `ValidationProblem()`, or a returned `ProblemDetails` | Yes. The field is removed from the object again after writing, because an app may reuse it |
+| Exception handler, status code pages, developer page and `Results.Problem()`, with `AddProblemDetails()` | Yes |
+| `Results.Problem()` without `AddProblemDetails()` | No. The framework writes it without any service that can be extended. Header and log still have the explanation |
 
 ## Masking classes
 

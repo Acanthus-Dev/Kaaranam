@@ -87,12 +87,12 @@ Measure requests per second and allocated bytes, with and without the package, f
 
 ## Current state of evidence
 
-A prototype checked these on .NET 10 only. It is not part of this repository.
+All groups above are automated and run on .NET 10 and .NET 11. The performance results are in `BENCHMARKS.md`.
 
-| Confirmed by running | Not yet run |
+| Covered with the real thing | Covered in another way |
 | --- | --- |
-| Capture for 401, 403, 404, 405, 406, 415, 400 binding, 503 rate limit, 500 and CORS | Anything on .NET 11 |
-| Header on error responses | Real JWT failures |
-| Body added to empty error responses | Extra field in existing problem details |
-| Kestrel bad-request event | K500.4, K500.5 and K500.6 against real databases |
-| .NET 10 binding error becoming 500 in setup E | Minimal API validation, antiforgery and host filtering |
+| Kestrel for rejected requests, unhandled exceptions and the comparison with and without the package | WebSockets on the in-memory server; the refused origin (K403.6) on Kestrel |
+| Signed tokens and `AddJwtBearer` | Identity provider that cannot be reached: an address without a server |
+| PostgreSQL for K500.4 and a refused connection for K500.6 | K500.5 and other K500.6 cases on SQLite |
+
+The PostgreSQL tests need the environment variable `KAARANAM_TEST_POSTGRES` with a connection string. Without it they are skipped. CI sets it on Linux only.

@@ -94,7 +94,8 @@ internal static class ExceptionChain
         string? first = null;
         foreach (StackFrame frame in new StackTrace(exception, fNeedFileInfo: true).GetFrames())
         {
-            if (frame.GetMethod() is not { DeclaringType: { } type } method || IsFramework(type.Assembly))
+            if (frame.GetMethod() is not { DeclaringType: { } type } method || IsFramework(type.Assembly) ||
+                type.Namespace == FrameworkContracts.GeneratedEndpointNamespace)
             {
                 continue;
             }

@@ -198,6 +198,8 @@ public static class TestApplication
         app.MapPost("/validated", (Order order) => order.Quantity);
     }
 
+    // Not inlined, so that a Release build has the same stack.
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
     private static int LengthOf(string? text) => text!.Length;
 }
 

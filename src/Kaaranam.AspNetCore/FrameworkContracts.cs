@@ -65,6 +65,9 @@ internal static partial class FrameworkContracts
             displayName is MethodNotAllowed or UnsupportedMediaType or UnsupportedEncoding;
     }
 
+    /// <summary>The Minimal API source generator puts its code in the app's assembly, under this namespace.</summary>
+    public const string GeneratedEndpointNamespace = "Microsoft.AspNetCore.Http.Generated";
+
     public const string CsrfValidationExceptionName = "CsrfValidationException";
     public const string AmbiguousMatchExceptionName = "Microsoft.AspNetCore.Routing.Matching.AmbiguousMatchException";
 

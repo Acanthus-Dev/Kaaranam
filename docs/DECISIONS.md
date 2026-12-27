@@ -29,6 +29,21 @@ Proposed while planning and approved on 27 December 2026.
 | P6 | The header has rule IDs only | Headers are often logged by proxies and other tools |
 | P7 | No AOT or trimming support in v1.0 | MVC does not support it, and it would limit the design |
 
+## Made while building, for the owner to confirm
+
+The documents left these open or disagreed.
+
+| ID | Decision | Reason |
+| --- | --- | --- |
+| B1 | Code samples use placeholders such as `<role>` | `OUTPUT-AND-MASKING.md` showed the app's own names, `RULES.md` forbids them |
+| B2 | Claim types in K403.3 have class `C` | `RULES.md` said `N`, the class table in `OUTPUT-AND-MASKING.md` says `C` |
+| B3 | Seven "nothing else matched" rules are fallbacks, whatever their confidence | Otherwise a Certain K500.99 would always hide a Likely K500.6 |
+| B4 | No `DiagnosticListener` | Listening adds a line to the app's own log. Kestrel's log event gives the same facts |
+| B5 | Specificity and masking classes are not public | A custom rule wins at equal confidence, and its text is scrubbed. Both can be added later without a breaking change |
+| B6 | `Microsoft.Bcl.Cryptography` is pinned to 10.0.16 | The version that `JwtBearer` brings has a known high-severity vulnerability. This makes it a visible dependency of `Kaaranam.JwtBearer` |
+| B7 | No output when the caller has disconnected | Nobody received the response |
+| B8 | Accept one more framework line in stack traces on the developer page | It comes from listening to `ExecutingEndpoint`, which shows whether an endpoint ran. Without it, more explanations would blame the wrong code |
+
 ## Rejected
 
 | Option | Reason |
@@ -37,4 +52,5 @@ Proposed while planning and approved on 27 December 2026.
 | Setting `JwtBearerEvents` for the app | It could overwrite the app's own events. Wrapping the authentication service works for every scheme |
 | Parsing formatted log text | Structured values are safer, and formatted text may contain secrets |
 | Explaining only 4xx codes | Rate limits, CORS and exceptions need other codes |
+| `DiagnosticListener` for exceptions and Kestrel | See B4 |
 | A dashboard | Others already offer one. A clear console message is the point of this package |

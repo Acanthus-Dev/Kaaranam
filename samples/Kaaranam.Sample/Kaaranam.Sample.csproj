@@ -1,7 +1,12 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
 
+  <PropertyGroup>
+    <UserSecretsId>kaaranam-sample</UserSecretsId>
+  </PropertyGroup>
+
   <ItemGroup>
     <ProjectReference Include="../../src/Kaaranam.AspNetCore/Kaaranam.AspNetCore.csproj" />
+    <ProjectReference Include="../../src/Kaaranam.JwtBearer/Kaaranam.JwtBearer.csproj" />
   </ItemGroup>
 
 </Project>

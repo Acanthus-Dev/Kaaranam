@@ -25,6 +25,7 @@ Checked on 27 December 2026.
 ## 2. The owner's nuget.org account
 
 - [ ] Sign in at <https://www.nuget.org> and turn on two-factor authentication.
+- [ ] Check who owns the NuGet account `Acanthus`. It already has four packages that start with `Acanthus.Ccf.`. The prefix is not marked as reserved, so publishing is possible. If the account is yours, publish from it. If it is not, choose another prefix, because users would think that the packages belong together.
 - [ ] Decide who owns the packages: your own account, or an organization for Acanthus. An organization is better if more people will publish.
 - [ ] Optional: reserve the prefix `Acanthus.`, so that nobody else can publish under it. Send the owner name and the prefix to `account@nuget.org`. It is not needed for the first release.
 - [ ] Create an API key at <https://www.nuget.org/account/apikeys>: scope "Push new packages and package versions", pattern `Acanthus.Kaaranam.*`, shortest expiry. Never commit it or paste it into a chat.

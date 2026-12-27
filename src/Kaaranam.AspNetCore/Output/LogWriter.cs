@@ -92,12 +92,12 @@ internal sealed class LogWriter(ILogger logger, Masker masker, KaaranamOutputOpt
             }
             else
             {
-                string indent = new(' ', label.Length + 2);
-                text.Append('\n').Append(label).Append(": ").Append(why);
-                text.Append('\n').Append("Fix: ".PadRight(indent.Length)).Append(fix);
+                string indent = new(' ', Math.Max(label.Length + 2, 6));
+                text.Append('\n').Append((label + ":").PadRight(indent.Length)).Append(why);
+                text.Append('\n').Append("Fix:".PadRight(indent.Length)).Append(fix);
                 foreach (string line in sample?.ReplaceLineEndings("\n").Split('\n') ?? [])
                 {
-                    text.Append('\n').Append(indent).Append(' ').Append(line);
+                    text.Append('\n').Append(indent).Append(line);
                 }
             }
 

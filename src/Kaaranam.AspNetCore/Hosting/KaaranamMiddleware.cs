@@ -14,12 +14,15 @@ internal sealed class KaaranamMiddleware(RequestDelegate next, KaaranamRuntime r
         {
             if (context.Request.Path.StartsWithSegments(ignored, StringComparison.OrdinalIgnoreCase))
             {
-                return next(context);
+                return IgnoreAsync(context);
             }
         }
 
         return InvokeCoreAsync(context);
     }
+
+    /// <summary>Async on purpose: its stack frame shows that a bad request error came from inside the app.</summary>
+    private async Task IgnoreAsync(HttpContext context) => await next(context);
 
     private async Task InvokeCoreAsync(HttpContext context)
     {

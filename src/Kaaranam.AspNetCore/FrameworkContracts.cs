@@ -20,6 +20,13 @@ internal static partial class FrameworkContracts
         public const string HostFiltering = "Microsoft.AspNetCore.HostFiltering.HostFilteringMiddleware";
         public const string EndpointMiddleware = "Microsoft.AspNetCore.Routing.EndpointMiddleware";
         public const string EndpointRoutingMiddleware = "Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware";
+        public const string KestrelBadRequests = "Microsoft.AspNetCore.Server.Kestrel.BadRequests";
+    }
+
+    public static class StackFrames
+    {
+        /// <summary>Kestrel reads what is left of a body after the response was sent. An error there rejects nothing.</summary>
+        public const string KestrelBodyDrain = "ConsumeAsync";
     }
 
     public static class Events
@@ -43,14 +50,7 @@ internal static partial class FrameworkContracts
         public const string RequestRejectedMissingHost = "RequestRejectedMissingHost";
         public const string UnhandledException = "UnhandledException";
         public const string ExecutingEndpoint = "ExecutingEndpoint";
-    }
-
-    public static class Diagnostics
-    {
-        public const string UnhandledException = "Microsoft.AspNetCore.Diagnostics.UnhandledException";
-        public const string HandledException = "Microsoft.AspNetCore.Diagnostics.HandledException";
-        public const string KestrelBadRequest = "Microsoft.AspNetCore.Server.Kestrel.BadRequest";
-        public const string EndpointMatched = "Microsoft.AspNetCore.Routing.EndpointMatched";
+        public const string ConnectionBadRequest = "ConnectionBadRequest";
     }
 
     /// <summary>Display names of endpoints that routing puts in place of the app's endpoint.</summary>

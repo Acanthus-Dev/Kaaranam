@@ -41,7 +41,7 @@ internal static class StartupCheck
             }
         }
 
-        runtime.LogListenerIsActive = IsLogListenerAttached(services);
+        runtime.LogListenerIsActive = AttachLogListener(services, runtime);
         if (!runtime.LogListenerIsActive)
         {
             inactive.Add("framework logs");
@@ -74,13 +74,14 @@ internal static class StartupCheck
     }
 
     /// <summary>A replaced logger factory never asks for our provider, and a removed provider is never asked.</summary>
-    private static bool IsLogListenerAttached(IServiceProvider services)
+    private static bool AttachLogListener(IServiceProvider services, KaaranamRuntime runtime)
     {
         if (services.GetServices<ILoggerProvider>().OfType<EvidenceLoggerProvider>().FirstOrDefault() is not { } provider)
         {
             return false;
         }
 
+        provider.Runtime = runtime;
         ILogger logger = services.GetRequiredService<ILoggerFactory>()
             .CreateLogger(FrameworkContracts.Categories.RequestDelegateFactory);
         return provider.IsAttached && logger.IsEnabled(LogLevel.Debug);

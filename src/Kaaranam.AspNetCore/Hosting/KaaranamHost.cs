@@ -2,8 +2,8 @@ using Microsoft.Extensions.Logging;
 
 namespace Kaaranam.Hosting;
 
-/// <summary>Holds the runtime, so that the container disposes it with the app.</summary>
-internal sealed class KaaranamHost(IServiceProvider services, ILoggerFactory loggerFactory) : IDisposable
+/// <summary>Creates the runtime once, when the app starts.</summary>
+internal sealed class KaaranamHost(IServiceProvider services, ILoggerFactory loggerFactory)
 {
     private KaaranamRuntime? _runtime;
 
@@ -23,6 +23,4 @@ internal sealed class KaaranamHost(IServiceProvider services, ILoggerFactory log
             return null;
         }
     }
-
-    public void Dispose() => _runtime?.Dispose();
 }

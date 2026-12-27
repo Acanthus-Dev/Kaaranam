@@ -16,7 +16,7 @@ internal sealed class EvidenceLoggerProvider : ILoggerProvider
         [Categories.RequestDelegateFactory] = (LogLevel.Debug, BindingEvents),
         [Categories.RequestDelegateGenerator] = (LogLevel.Debug, BindingEvents),
         [Categories.ObjectResultExecutor] = (LogLevel.Warning, [Events.NoFormatter]),
-        // The developer page raises its diagnostic event only after the page is written, which is too late for the header.
+        // For the developer page this event is the only sign of the exception before the page is written.
         [Categories.DeveloperExceptionPage] = (LogLevel.Error, [Events.UnhandledException]),
         [Categories.SystemTextJsonInputFormatter] = (LogLevel.Debug, [Events.SystemTextJsonInputException]),
         [Categories.RateLimiting] = (LogLevel.Debug, [Events.RequestRejectedLimitsExceeded]),
@@ -24,6 +24,7 @@ internal sealed class EvidenceLoggerProvider : ILoggerProvider
         [Categories.HostFiltering] = (LogLevel.Information, [Events.NoAllowedHostMatched, Events.RequestRejectedMissingHost]),
         [Categories.EndpointMiddleware] = (LogLevel.Information, [Events.ExecutingEndpoint]),
         [Categories.EndpointRoutingMiddleware] = (LogLevel.Information, [Events.ExecutingEndpoint]),
+        [Categories.KestrelBadRequests] = (LogLevel.Debug, [Events.ConnectionBadRequest]),
     };
 
     private static string[] BindingEvents =>
@@ -36,6 +37,9 @@ internal sealed class EvidenceLoggerProvider : ILoggerProvider
 
     /// <summary>Whether the app's logger factory has asked this provider for a listened category.</summary>
     public bool IsAttached { get; private set; }
+
+    /// <summary>Set at startup. Receives requests that the server rejected, which have no request state.</summary>
+    public KaaranamRuntime? Runtime { get; set; }
 
     public static void AddFilters(LoggerFilterOptions options)
     {
@@ -55,14 +59,14 @@ internal sealed class EvidenceLoggerProvider : ILoggerProvider
         }
 
         IsAttached = true;
-        return new Listener(listened.Level, listened.Events);
+        return new Listener(this, listened.Level, listened.Events);
     }
 
     public void Dispose()
     {
     }
 
-    private sealed class Listener(LogLevel minimum, string[] events) : ILogger
+    private sealed class Listener(EvidenceLoggerProvider provider, LogLevel minimum, string[] events) : ILogger
     {
         public IDisposable? BeginScope<TState>(TState state)
             where TState : notnull => null;
@@ -72,7 +76,22 @@ internal sealed class EvidenceLoggerProvider : ILoggerProvider
         public void Log<TState>(
             LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter)
         {
-            if (eventId.Name is not { } name || !events.Contains(name) || RequestState.Current is not { } request)
+            if (eventId.Name is not { } name || !events.Contains(name))
+            {
+                return;
+            }
+
+            if (name == Events.ConnectionBadRequest)
+            {
+                if (exception is not null)
+                {
+                    provider.Runtime?.ServerRejected(exception);
+                }
+
+                return;
+            }
+
+            if (RequestState.Current is not { } request)
             {
                 return;
             }

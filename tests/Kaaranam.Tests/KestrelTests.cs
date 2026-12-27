@@ -64,6 +64,43 @@ public class KestrelTests
     }
 
     [Theory]
+    [InlineData("/")]
+    [InlineData("/missing")]
+    public async Task Broken_body_that_the_app_ignored_gives_no_output(string path)
+    {
+        await using RunningApp app = await RunningApp.StartAsync(
+            new TestAppSettings { Setup = Setup.B }, kestrel: true, appLevel: Microsoft.Extensions.Logging.LogLevel.Debug);
+        using var client = new TcpClient();
+        await client.ConnectAsync(IPAddress.Loopback, app.Client.BaseAddress!.Port);
+        NetworkStream stream = client.GetStream();
+
+        await stream.WriteAsync(Encoding.ASCII.GetBytes($"GET {path} HTTP/1.1\r\nHost: localhost\r\nTransfer-Encoding: chunked\r\n\r\nnot a chunk\r\n"));
+        using var reader = new StreamReader(stream);
+        string response = await reader.ReadToEndAsync();
+
+        Assert.DoesNotContain("HTTP/1.1 400", response);
+        Assert.Contains(app.Logs.All, e => e.Event.Name == "ConnectionBadRequest");
+        Assert.DoesNotContain(app.Logs.Explanations, e => (int)e.Values["StatusCode"]! == 400);
+    }
+
+    [Fact]
+    public async Task Bad_request_error_from_an_ignored_path_gives_no_output()
+    {
+        await using RunningApp app = await RunningApp.StartAsync(
+            new TestAppSettings
+            {
+                Setup = Setup.B,
+                Options = o => o.IgnoredPaths.Add("/bad"),
+                Endpoints = a => a.MapGet("/bad", string () => throw new Microsoft.AspNetCore.Http.BadHttpRequestException("no")),
+            },
+            kestrel: true);
+
+        Assert.Equal(HttpStatusCode.BadRequest, (await app.Client.GetAsync("/bad")).StatusCode);
+        await Task.Delay(50);
+        Assert.Empty(app.Logs.Explanations);
+    }
+
+    [Theory]
     [InlineData("414", "MaxRequestLineSize")]
     [InlineData("431", "MaxRequestHeadersTotalSize")]
     public async Task K413_1_line_or_headers_too_large(string status, string setting)

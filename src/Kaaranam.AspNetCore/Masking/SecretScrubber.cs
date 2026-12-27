@@ -28,7 +28,7 @@ internal sealed class SecretScrubber
         (Create(@"eyJ[A-Za-z0-9_-]{5,}(?:\.[A-Za-z0-9_-]*){0,4}"), Masker.Hidden),
         (Create(@"\b(authorization|cookie)(?<q>[""']?\s*[:=]\s*)[^\r\n]+"), "$1${q}" + Masker.Hidden),
         (Create(@"\b(Bearer|Basic)(?:\s+|%20|\+)[^\s,;""'<>]+"), "$1 " + Masker.Hidden),
-        (Create(@"\b(Password|Pwd|AccountKey|SharedAccessKey|SharedAccessSignature|AccessKey|Secret|sig)\s*=\s*(?:""[^""]*""|'[^']*'|[^;\r\n&]+)"), "$1=" + Masker.Hidden),
+        (Create(@"\b(Password|Pwd|AccountKey|SharedAccessKey|SharedAccessSignature|AccessKey|Secret|sig)\s*=\s*(?:""(?:[^""]|"""")*(?:""|\z)|'(?:[^']|'')*(?:'|\z)|[^;\r\n&]+)"), "$1=" + Masker.Hidden),
         (Create(@"(://[^\s/:@]*:)[^\s/@]+@"), "$1" + Masker.Hidden + "@"),
     ];
 
@@ -49,7 +49,7 @@ internal sealed class SecretScrubber
         string distinct = string.Join('|', DistinctNames.Select(Regex.Escape));
         string exact = string.Join('|', _fields.OrderByDescending(f => f.Length).Select(Regex.Escape));
         _namedFields = Create(
-            $@"(?<name>(?:[\w.\-]*(?:{distinct})|(?<![\w\-])(?:{exact})))(?<sep>\\?[""']?\s*[:=]\s*)(?:\\?""(?:[^""\\]|\\[^""])*\\?""|'[^']*'|[^\s,;&}}\]]+)");
+            $@"(?<name>(?:[\w.\-]*(?:{distinct})|(?<![\w\-])(?:{exact})))(?<sep>\\?[""']?\s*[:=]\s*)(?:""(?:[^""\\]|\\.)*(?:""|\\?\z)|\\""[\s\S]*?(?:\\""|\z)|'[^']*(?:'|\z)|[^\s,;&}}\]]+)");
 
         foreach (string pattern in extraPatterns ?? [])
         {

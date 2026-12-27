@@ -1,5 +1,3 @@
-using System.Diagnostics;
-using Kaaranam.Collectors;
 using Kaaranam.Engine;
 using Kaaranam.Evidence;
 using Kaaranam.Masking;
@@ -13,12 +11,11 @@ using Microsoft.Extensions.Options;
 namespace Kaaranam.Hosting;
 
 /// <summary>Everything that lives as long as the app. Created once, by the startup filter.</summary>
-internal sealed class KaaranamRuntime : IDisposable
+internal sealed class KaaranamRuntime
 {
     public const string LogCategory = "Kaaranam";
 
     private readonly LogWriter _log;
-    private IDisposable? _subscription;
 
     public KaaranamRuntime(IServiceProvider services, InternalErrors errors, ILogger logger)
     {
@@ -56,9 +53,6 @@ internal sealed class KaaranamRuntime : IDisposable
     /// </summary>
     public bool LogListenerIsActive { get; set; }
 
-    public void ListenTo(DiagnosticListener listener) =>
-        _subscription = listener.Subscribe(new DiagnosticEventListener(this), DiagnosticEventListener.IsListenedTo);
-
     public void WriteLog(ExplanationResult result, string? traceId)
     {
         if (Options.Output.Log)
@@ -69,6 +63,24 @@ internal sealed class KaaranamRuntime : IDisposable
 
     /// <summary>Explains a request that Kestrel refused before the app saw it.</summary>
     public void ServerRejected(Exception error)
+    {
+        try
+        {
+            // Kestrel logs this event for requests that reached the app too. The middleware explains those.
+            string trace = error.StackTrace ?? "";
+            if (!trace.Contains(nameof(KaaranamMiddleware), StringComparison.Ordinal) &&
+                !trace.Contains(FrameworkContracts.StackFrames.KestrelBodyDrain, StringComparison.Ordinal))
+            {
+                ExplainRejection(error);
+            }
+        }
+        catch (Exception exception)
+        {
+            Errors.Report("server rejections", exception);
+        }
+    }
+
+    private void ExplainRejection(Exception error)
     {
         int status = (error as BadHttpRequestException)?.StatusCode ?? 400;
         if (!Options.Enabled || IgnoredStatusCodes.Contains(status))
@@ -82,8 +94,6 @@ internal sealed class KaaranamRuntime : IDisposable
             WriteLog(result, traceId: null);
         }
     }
-
-    public void Dispose() => _subscription?.Dispose();
 
     private IEnumerable<IResponseRule> LoadRules(IServiceProvider services)
     {

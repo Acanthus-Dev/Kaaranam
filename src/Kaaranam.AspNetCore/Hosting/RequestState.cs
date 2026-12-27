@@ -24,7 +24,7 @@ internal sealed class RequestState(KaaranamRuntime runtime, HttpContext context)
     private RequestEvidence? _evidence;
     private Endpoint? _endpoint;
     private volatile bool _endpointRan;
-    private volatile bool _pipelineReran;
+    private volatile bool _endpointCaptured;
 
     private ExplanationResult? _cached;
     private (int Version, int Status, bool Ran) _cachedFor = (-1, 0, false);
@@ -58,6 +58,7 @@ internal sealed class RequestState(KaaranamRuntime runtime, HttpContext context)
                 }
 
                 evidence = _evidence ??= new RequestEvidence();
+                CaptureEndpoint(_context);
             }
 
             add(evidence);
@@ -68,25 +69,15 @@ internal sealed class RequestState(KaaranamRuntime runtime, HttpContext context)
         }
     }
 
-    public void EndpointMatched(HttpContext context)
-    {
-        // Error pages run the pipeline a second time. The endpoint of the first run is the one that matters.
-        if (FindOriginalEndpoint(context, out Endpoint? original))
-        {
-            _pipelineReran = true;
-            _endpoint ??= original;
-        }
-        else
-        {
-            _endpoint ??= context.GetEndpoint();
-        }
-    }
-
     public void EndpointExecuting()
     {
-        if (_context is { } context && !FindOriginalEndpoint(context, out _))
+        if (_context is { } context)
         {
-            _endpointRan = true;
+            CaptureEndpoint(context);
+            if (!FindOriginalEndpoint(context, out _))
+            {
+                _endpointRan = true;
+            }
         }
     }
 
@@ -138,6 +129,26 @@ internal sealed class RequestState(KaaranamRuntime runtime, HttpContext context)
         }
     }
 
+    /// <summary>
+    /// Error pages run the pipeline a second time. The endpoint of the first run is the one that matters, so it is
+    /// kept as soon as it is known.
+    /// </summary>
+    private void CaptureEndpoint(HttpContext context)
+    {
+        if (_endpointCaptured)
+        {
+            return;
+        }
+
+        bool reran = FindOriginalEndpoint(context, out Endpoint? endpoint);
+        endpoint ??= reran ? null : context.GetEndpoint();
+        if (reran || endpoint is not null)
+        {
+            _endpoint = endpoint;
+            _endpointCaptured = true;
+        }
+    }
+
     private static bool FindOriginalEndpoint(HttpContext context, out Endpoint? endpoint)
     {
         if (context.Features.Get<IExceptionHandlerFeature>() is { } handler)
@@ -162,11 +173,8 @@ internal sealed class RequestState(KaaranamRuntime runtime, HttpContext context)
         IExceptionHandlerFeature? handler = context.Features.Get<IExceptionHandlerFeature>();
         RequestEvidence? evidence = _evidence;
 
-        Endpoint? endpoint = _endpoint ?? handler?.Endpoint;
-        if (endpoint is null && !_pipelineReran && handler is null)
-        {
-            endpoint = context.GetEndpoint();
-        }
+        CaptureEndpoint(context);
+        Endpoint? endpoint = _endpoint;
 
         bool replaced = FrameworkContracts.BuiltInEndpoints.ReplacesAppEndpoint(endpoint?.DisplayName);
         bool refused = evidence?.Authorization is not null;

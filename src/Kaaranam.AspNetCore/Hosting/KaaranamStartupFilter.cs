@@ -1,7 +1,5 @@
-using System.Diagnostics;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace Kaaranam.Hosting;
 
@@ -15,10 +13,6 @@ internal sealed class KaaranamStartupFilter(KaaranamHost host) : IStartupFilter
             try
             {
                 StartupCheck.Run(app.ApplicationServices, runtime);
-                if (app.ApplicationServices.GetService<DiagnosticListener>() is { } listener)
-                {
-                    runtime.ListenTo(listener);
-                }
             }
             catch (Exception exception)
             {

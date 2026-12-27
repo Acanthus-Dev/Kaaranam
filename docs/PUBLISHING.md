@@ -14,6 +14,7 @@ A published version can never be changed or deleted, only hidden ("unlisted"). A
 | Version | Date |
 | --- | --- |
 | `0.1.0-preview.1` | 27 December 2026 |
+| `0.1.0-preview.2` | 27 December 2026 |
 
 ## Publish a version
 
@@ -25,7 +26,7 @@ A published version can never be changed or deleted, only hidden ("unlisted"). A
 4. Wait for the `build` job of the Release workflow. It checks that the tag matches the version and is on `main`, runs all tests, and packs both packages.
 5. Approve the `publish` job. This is the last point where you can stop.
 6. Wait until nuget.org has checked both packages. Until then they are shown as unlisted. This can take from a few minutes to an hour.
-7. Install both into a new app with `dotnet add package`, and look at both pages on nuget.org.
+7. Install both into a new app with `dotnet add package`. If that reports a package downgrade, NuGet has listed only one of them so far: wait a few minutes. Then look at both pages on nuget.org.
 8. Add the version to the table above in the next pull request.
 
 If something is wrong, unlist the version on nuget.org and publish the next one.

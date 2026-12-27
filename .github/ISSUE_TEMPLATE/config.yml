@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: A secret or another security problem
+    url: https://github.com/Acanthus-Dev/Kaaranam/security/policy
+    about: Please report it privately. Do not open an issue for it.

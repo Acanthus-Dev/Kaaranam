@@ -1,0 +1,16 @@
+name: Idea or new rule
+description: Suggest a response that Kaaranam should explain, or another improvement.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: Which response did you get, and what was hard to find out?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What should Kaaranam tell you?
+      description: For a new rule, give the cause and the fix.

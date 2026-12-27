@@ -38,7 +38,7 @@ and missing tests. Report the problems before fixing them.
 | File | Purpose |
 | --- | --- |
 | `CLAUDE.md` | Standing instructions for Claude Code |
-| `README.md` | Draft public README for GitHub and NuGet |
+| `README.md` | Public README for GitHub and NuGet |
 | `docs/SPEC.md` | What the package must do, and what it must not |
 | `docs/ARCHITECTURE.md` | Components, request flow and timing |
 | `docs/FRAMEWORK-CONTRACTS.md` | Exact ASP.NET Core events, types and messages to use |
@@ -52,4 +52,5 @@ and missing tests. Report the problems before fixing them.
 | `docs/BENCHMARKS.md` | What the package costs per request |
 | `docs/PUBLISHING.md` | How to publish a version to NuGet |
 | `CHANGELOG.md` | What changed in each version |
+| `SECURITY.md` | How to report a security problem privately |
 | `LICENSE` | MIT licence |

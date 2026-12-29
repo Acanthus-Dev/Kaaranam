@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.0-rc.1 (29 December 2026)
+
+First release candidate for version 1.0. The code is the same as in `0.1.0-preview.3`. If no serious problem is found, it becomes `1.0.0`.
+
+From `1.0.0` on, the public API, the options and the rule IDs follow semantic versioning: a breaking change needs a new major version.
+
 ## 0.1.0-preview.3 (29 December 2026)
 
 - K404.1 suggests routes for the request's HTTP method first, and says so if no close route accepts it. Before, the right route could be missing from the list (#7).

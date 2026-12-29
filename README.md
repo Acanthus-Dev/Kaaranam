@@ -2,7 +2,7 @@
 
 **Why did I get this response?** Kaaranam answers that question for every error your ASP.NET Core app sends: the cause, the evidence and the fix.
 
-> Status: preview. Details can still change before version 1.0.
+> Status: release candidate for version 1.0. No more changes are planned before 1.0, except fixes.
 
 காரணம் (*kaaranam*) means "reason" in Tamil.
 

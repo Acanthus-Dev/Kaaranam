@@ -119,24 +119,25 @@ internal sealed class RouteLookup(RouteTable table, HttpContext context, string 
         return null;
     }
 
-    public IReadOnlyList<string> FindCloseRoutes()
+    public CloseRoutes FindCloseRoutes()
     {
         if (path.Length > MaxPathLength)
         {
-            return [];
+            return new CloseRoutes([], false);
         }
 
         string[] segments = path.Split('/', StringSplitOptions.RemoveEmptyEntries);
-        return
+        (string Text, bool Accepts)[] routes =
         [
             .. table.Entries
-                .Select(e => (e.Text, e.Methods, Distance: Distance(e.Pattern, segments)))
+                .Select(e => (e.Text, e.Methods, Accepts: e.Accepts(context.Request.Method), Distance: Distance(e.Pattern, segments)))
                 .Where(r => r.Distance is not null)
-                .OrderBy(r => r.Distance).ThenBy(r => r.Text, StringComparer.Ordinal)
-                .Select(r => r.Methods.Count == 0 ? r.Text : string.Join('|', r.Methods) + " " + r.Text)
-                .Distinct(StringComparer.Ordinal)
+                .OrderBy(r => r.Distance).ThenByDescending(r => r.Accepts).ThenBy(r => r.Text, StringComparer.Ordinal)
+                .Select(r => (r.Methods.Count == 0 ? r.Text : string.Join('|', r.Methods) + " " + r.Text, r.Accepts))
+                .Distinct()
                 .Take(MaxSuggestions),
         ];
+        return new CloseRoutes([.. routes.Select(r => r.Text)], routes.Any(r => r.Accepts));
     }
 
     public IReadOnlyList<RouteMatch> FindRoutesForPath() =>

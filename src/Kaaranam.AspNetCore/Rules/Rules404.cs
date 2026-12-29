@@ -1,5 +1,6 @@
 using Kaaranam.Engine;
 using Kaaranam.Evidence;
+using Kaaranam.Masking;
 using static Kaaranam.Masking.MaskedText;
 using static Kaaranam.Masking.MaskedValue;
 
@@ -16,12 +17,17 @@ internal sealed class NoRouteRule() : BuiltInRule("K404.1", Producer.Routing, Ru
             return null;
         }
 
-        IReadOnlyList<string> close = evidence.Routes?.FindCloseRoutes() ?? [];
+        CloseRoutes? close = evidence.Routes?.FindCloseRoutes();
+        MaskedValue routes = Name(string.Join(", ", close?.Routes ?? []));
+        MaskedText fix =
+            close is not { Routes.Count: > 0 } ? CheckRoutes :
+            close.AnyAcceptsMethod ? Of("Did you mean: {0}", routes) :
+            Of("No close route accepts {0}. Did you mean: {1}", Name(evidence.Method), routes);
         return Explanation.Create(
             Confidence.Certain,
             Of("No route matches {0} {1}", Name(evidence.Method), Input(evidence.Path))
                 .IfHidden(Of("No route matches this {0} request", Name(evidence.Method))),
-            close.Count == 0 ? CheckRoutes : Of("Did you mean: {0}", Name(string.Join(", ", close))),
+            fix,
             strictBodyFix: CheckRoutes);
     }
 }

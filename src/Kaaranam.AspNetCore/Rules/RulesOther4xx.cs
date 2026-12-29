@@ -82,6 +82,17 @@ internal sealed class TooLargeRule() : BuiltInRule("K413.1", Producer.Exception 
 internal sealed class UnsupportedMediaTypeRule()
     : BuiltInRule("K415.1", Producer.Exception | Producer.Routing | Producer.Binding | Producer.App, specificity: 150)
 {
+    // The caller controls the header, so only these are shown at Standard. Parameters are never needed to explain a 415.
+    private static readonly string[] WellKnown =
+    [
+        "application/json", "application/problem+json", "application/json-patch+json", "application/merge-patch+json",
+        "application/xml", "application/x-www-form-urlencoded", "application/octet-stream", "application/pdf",
+        "application/grpc", "application/graphql", "application/x-ndjson", "application/zip",
+        "multipart/form-data", "multipart/mixed",
+        "text/plain", "text/json", "text/xml", "text/html", "text/csv",
+        "image/png", "image/jpeg", "image/gif", "image/webp", "image/svg+xml",
+    ];
+
     public override Explanation? Explain(ResponseEvidence evidence)
     {
         bool bindingFailed = evidence.Binding is { Event: Events.UnexpectedContentType or Events.UnexpectedNonFormContentType };
@@ -107,8 +118,16 @@ internal sealed class UnsupportedMediaTypeRule()
             Confidence.Certain,
             string.IsNullOrEmpty(evidence.ContentType)
                 ? Of("No Content-Type was sent; this endpoint accepts {0}", list)
-                : Of("Content-Type was {0}; this endpoint accepts {1}", Input(evidence.ContentType), list)
+                : Of("Content-Type was {0}; this endpoint accepts {1}", Sent(evidence.ContentType), list)
                     .IfHidden(Of("The request's Content-Type is not supported; this endpoint accepts {0}", list)),
             "Send an accepted type");
+    }
+
+    private static MaskedValue Sent(string contentType)
+    {
+        string mediaType = contentType.Split(';')[0].Trim();
+        return WellKnown.FirstOrDefault(known => known.Equals(mediaType, StringComparison.OrdinalIgnoreCase)) is { } match
+            ? Config(match)
+            : Input(contentType);
     }
 }

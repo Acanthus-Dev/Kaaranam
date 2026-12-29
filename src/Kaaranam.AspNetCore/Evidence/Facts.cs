@@ -109,7 +109,11 @@ internal interface IRouteLookup
 {
     ConstraintMiss? FindConstraintMiss();
 
-    IReadOnlyList<string> FindCloseRoutes();
+    CloseRoutes FindCloseRoutes();
 
     IReadOnlyList<RouteMatch> FindRoutesForPath();
 }
+
+/// <param name="Routes">The best suggestions, best first.</param>
+/// <param name="AnyAcceptsMethod">Whether one of them accepts the method of the request.</param>
+internal sealed record CloseRoutes(IReadOnlyList<string> Routes, bool AnyAcceptsMethod);

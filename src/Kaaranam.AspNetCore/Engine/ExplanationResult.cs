@@ -30,7 +30,8 @@ internal sealed record ExplanationResult(RuleMatch? Main, IReadOnlyList<RuleMatc
         Add("result", Evidence.Mvc?.ResultType);
         if (Evidence.Authentication.Count > 0)
         {
-            Add("authentication", string.Join(", ", Evidence.Authentication.Select(a => $"{a.Scheme} {a.Outcome}")));
+            // The result comes first: a word after "Bearer " or "ApiKey: " looks like a secret and would be hidden.
+            Add("authentication", string.Join(", ", Evidence.Authentication.Select(a => $"{a.Outcome} ({a.Scheme})")));
         }
 
         return MaskedText.Of(string.Join("; ", facts), [.. values]);

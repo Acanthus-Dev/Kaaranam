@@ -87,8 +87,8 @@ public class RuleTests(SharedApps apps) : IClassFixture<SharedApps>
 
         new("K405.1", "Certain", "/count exists, but not for DELETE. Allowed: GET", "DELETE", "/count"),
         new("K406.1", "Certain", "The app cannot produce application/pdf", "GET", "/api/orders/pdf-only", r => r.Header("Accept", "application/pdf")),
-        new("K415.1", "Certain", "Content-Type was text/plain; charset=utf-8; this endpoint accepts application/json", "POST", "/json", r => r.Content = new StringContent("x")),
-        new("K415.1", "Certain", "Content-Type was application/json; charset=utf-8; this endpoint accepts application/xml", "POST", "/api/orders/xml-only", Json("{}")),
+        new("K415.1", "Certain", "Content-Type was text/plain; this endpoint accepts application/json", "POST", "/json", r => r.Content = new StringContent("x")),
+        new("K415.1", "Certain", "Content-Type was application/json; this endpoint accepts application/xml", "POST", "/api/orders/xml-only", Json("{}")),
 
         new("KCORS.1", "Certain", "Origin https://bad.example is not in the CORS policy, so the browser blocks the response", "GET", "/", r => r.Header("Origin", "https://bad.example")),
         new("KCORS.2", "Certain", "The CORS policy does not allow PUT", "OPTIONS", "/", Preflight("PUT")),

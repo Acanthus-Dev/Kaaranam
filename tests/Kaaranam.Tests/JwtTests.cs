@@ -197,4 +197,38 @@ public class JwtTests
 
         Assert.Equal(rule, reply.Rule);
     }
+
+    [Theory]
+    [InlineData("Bearer", null, "NoResult")]
+    [InlineData("Bearer", "abc.def", "Failed")]
+    [InlineData("Basic", null, "NoResult")]
+    [InlineData("ApiKey", null, "NoResult")]
+    [InlineData("Token", null, "NoResult")]
+    public async Task Evidence_shows_the_sign_in_result_of_every_scheme(string scheme, string? token, string result)
+    {
+        foreach (MaskingLevel level in Enum.GetValues<MaskingLevel>())
+        {
+            await using RunningApp app = await RunningApp.StartAsync(new TestAppSettings
+            {
+                Options = o =>
+                {
+                    o.Masking.Level = level;
+                    o.DisabledRules.Add("KAPP.1");
+                },
+                Services = b => b.Services.AddAuthentication(scheme).AddJwtBearer(scheme, _ => { }),
+            });
+
+            Reply reply = await app.GetAsync("/status/418", r =>
+            {
+                if (token is not null)
+                {
+                    r.Header("Authorization", "Bearer " + token);
+                }
+            });
+
+            Assert.Equal("KNONE", reply.Rule);
+            Assert.Contains($"authentication: {result} ({scheme})", reply.Entry.Message);
+            Assert.DoesNotContain("abc.def", reply.Entry.Message);
+        }
+    }
 }

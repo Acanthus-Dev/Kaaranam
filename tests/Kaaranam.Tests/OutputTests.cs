@@ -254,6 +254,93 @@ public class OutputTests
     }
 
     [Fact]
+    public async Task Close_routes_for_the_same_method_come_first()
+    {
+        await using RunningApp app = await StartAsync(endpoints: a =>
+        {
+            a.MapPost("/parcels", () => "");
+            a.MapPut("/parcels", () => "");
+            a.MapDelete("/parcels", () => "");
+            a.MapGet("/parcels", () => "");
+        });
+
+        Reply reply = await app.GetAsync("/parcls");
+
+        Assert.Equal("K404.1", reply.Rule);
+        Assert.Equal("Did you mean: GET /parcels, POST /parcels, PUT /parcels", reply.Fix);
+    }
+
+    [Fact]
+    public async Task A_closer_route_wins_over_one_with_the_same_method()
+    {
+        await using RunningApp app = await StartAsync(endpoints: a =>
+        {
+            a.MapGet("/parcel-box", () => "");
+            a.MapPost("/parcel-bag", () => "");
+        });
+
+        Reply reply = await app.GetAsync("/parcel-bags");
+
+        Assert.Equal("Did you mean: POST /parcel-bag, GET /parcel-box", reply.Fix);
+    }
+
+    [Fact]
+    public async Task Close_routes_for_other_methods_only_say_so()
+    {
+        await using RunningApp app = await StartAsync(endpoints: a =>
+        {
+            a.MapPost("/parcels", () => "");
+            a.MapGet("/parcels/{id:int}", (int id) => id);
+        });
+
+        Reply reply = await app.GetAsync("/parcls");
+
+        Assert.Equal("No close route accepts GET. Did you mean: POST /parcels", reply.Fix);
+    }
+
+    [Theory]
+    [InlineData("text/plain", "Content-Type was text/plain; this endpoint accepts application/json")]
+    [InlineData("TEXT/Plain; charset=utf-8", "Content-Type was text/plain; this endpoint accepts application/json")]
+    [InlineData("multipart/form-data; boundary=private-text", "Content-Type was multipart/form-data; this endpoint accepts application/json")]
+    [InlineData("application/x-customer-asha", "Content-Type was ap***; this endpoint accepts application/json")]
+    [InlineData("not a media type", "Content-Type was no***; this endpoint accepts application/json")]
+    public async Task Well_known_content_type_is_shown_at_standard(string sent, string why)
+    {
+        await using RunningApp standard = await StartAsync(level: MaskingLevel.Standard);
+        await using RunningApp strict = await StartAsync(level: MaskingLevel.Strict);
+
+        Reply shown = await standard.PostAsync("/json", Body());
+        Reply hidden = await strict.PostAsync("/json", Body());
+
+        Assert.Equal("K415.1", shown.Rule);
+        Assert.Equal(why, shown.Why);
+        Assert.Equal("The request's Content-Type is not supported; this endpoint accepts application/json", hidden.Why);
+
+        ByteArrayContent Body()
+        {
+            var content = new ByteArrayContent([1]);
+            content.Headers.TryAddWithoutValidation("Content-Type", sent);
+            return content;
+        }
+    }
+
+    [Theory]
+    [InlineData(MaskingLevel.Off)]
+    [InlineData(MaskingLevel.Standard)]
+    [InlineData(MaskingLevel.Strict)]
+    public async Task Secret_in_a_content_type_is_hidden(MaskingLevel level)
+    {
+        await using RunningApp app = await StartAsync(level: level);
+        var content = new ByteArrayContent([1]);
+        content.Headers.TryAddWithoutValidation("Content-Type", "text/plain; password=hunter2secret");
+
+        Reply reply = await app.PostAsync("/json", content);
+
+        Assert.Equal("K415.1", reply.Rule);
+        Assert.DoesNotContain("hunter2", reply.Entry.Message + reply.Body);
+    }
+
+    [Fact]
     public async Task Close_routes_are_not_in_a_strict_body()
     {
         await using RunningApp strict = await StartAsync(level: MaskingLevel.Strict);

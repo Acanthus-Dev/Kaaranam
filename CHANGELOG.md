@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.0-preview.3 (29 December 2026)
+
+- K404.1 suggests routes for the request's HTTP method first, and says so if no close route accepts it. Before, the right route could be missing from the list (#7).
+- When no rule matches, the evidence shows the sign-in result of every scheme, such as `NoResult (Bearer)`. Before, it was hidden for `Bearer` and `Basic` (#8).
+- K415.1 shows a well-known `Content-Type`, such as `text/plain`, at the masking level Standard, and no longer shows its parameters. Other values stay hidden (#9).
+- The README explains when `AddProblemDetails()` is needed (#6).
+
 ## 0.1.0-preview.2 (27 December 2026)
 
 The code is the same as in `0.1.0-preview.1`.

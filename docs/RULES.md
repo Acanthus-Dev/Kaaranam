@@ -66,13 +66,13 @@ If several requirements failed, explain the first and list the rest.
 
 | ID | Match | C | Ver | Why | Fix |
 | --- | --- | --- | --- | --- | --- |
-| K404.1 | No endpoint, and no other 404 rule matched | C | 0.1 | No route matches `{method:N} {path:I}` | Suggest up to three close routes |
+| K404.1 | No endpoint, and no other 404 rule matched | C | 0.1 | No route matches `{method:N} {path:I}` | Suggest up to three close routes. If none accepts the method, say so |
 | K404.2 | No endpoint, but a route matches when its constraints are ignored | C | 0.1 | `{path:I}` fits `{route:N}`, but `{value:I}` does not meet `{constraint:N}` | Send a valid value, or change the constraint |
 | K404.3 | Endpoint ran and returned 404 | C | 0.1 | The route is correct. `{endpoint:N}` returned 404, so the item was probably not found | Check the ID and the data |
 | K404.4 | No endpoint, and the last path segment has a file extension | L | 0.1 | No static file was found at `{path:I}` | Check `wwwroot`, the letter case and `UseStaticFiles()` |
 
 - For K404.2, `Microsoft.AspNetCore.Routing.Template.TemplateMatcher` matches a route without its constraints. Report the constraint that rejects the value.
-- For K404.1, compare fixed path segments by edit distance. Suggest nothing if no route is close.
+- For K404.1, compare fixed path segments by edit distance. Suggest nothing if no route is close. The closest route comes first; at the same distance, routes that accept the request's method come first.
 - An endpoint missing after an exception is not a 404 match. Read `ARCHITECTURE.md`, "Traps found by testing".
 
 ## 405, 406, 413 and 415
@@ -83,7 +83,9 @@ If several requirements failed, explain the first and list the rest.
 | K405.2 | Status 405 on `OPTIONS` with `Access-Control-Request-Method`, and no CORS evidence | C | 1.0 | A browser's CORS check reached routing because no CORS handling ran | Add `UseCors()` after routing and before authorization |
 | K406.1 | `NoFormatter` | C | 1.0 | The app cannot produce `{accept:I}` | Request `application/json`, or add a formatter |
 | K413.1 | `BadHttpRequestException` with status 413, 414 or 431 | C | 1.0 | The request is larger than the server allows: `{reason:X}` | Name the setting: `MaxRequestBodySize`, `MaxRequestLineSize` or `MaxRequestHeadersTotalSize` |
-| K415.1 | Built-in 415 endpoint, `UnexpectedContentType`, `UnexpectedNonFormContentType`, or MVC `UnsupportedMediaTypeResult` | C | 1.0 | `Content-Type` was `{sent:I}`; this endpoint accepts `{accepted:N}` | Send an accepted type |
+| K415.1 | Built-in 415 endpoint, `UnexpectedContentType`, `UnexpectedNonFormContentType`, or MVC `UnsupportedMediaTypeResult` | C | 1.0 | `Content-Type` was `{sent}`; this endpoint accepts `{accepted:N}` | Send an accepted type |
+
+- For K415.1, `{sent}` is class `C` if it is a well-known media type, such as `text/plain`, and is then shown without parameters. Anything else is class `I`, because the caller controls the header.
 
 ## CORS, any status
 

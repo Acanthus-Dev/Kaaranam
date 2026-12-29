@@ -84,6 +84,8 @@ For existing problem details there are two routes. MVC results are changed in th
 | Exception handler, status code pages, developer page and `Results.Problem()`, with `AddProblemDetails()` | Yes |
 | `Results.Problem()` without `AddProblemDetails()` | No. The framework writes it without any service that can be extended. Header and log still have the explanation |
 
+The last row also applies to `TypedResults.Problem()` and `Results.ValidationProblem()`. In that case a validation error is explained as K400.10, not K400.5, because Kaaranam cannot see the problem details. Kaaranam does not call `AddProblemDetails()` itself: that would change the app's own responses.
+
 ## Masking classes
 
 | Class | Contents | Off | Standard | Strict |

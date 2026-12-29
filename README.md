@@ -91,6 +91,14 @@ builder.Services.AddKaaranamJwtBearer(); // only with the JwtBearer package
 
 There is no `app.Use…` call.
 
+If your Minimal APIs return `Results.Problem` or `Results.ValidationProblem`, also add this line:
+
+```csharp
+builder.Services.AddProblemDetails();
+```
+
+Without it, ASP.NET Core writes those bodies in a way that Kaaranam cannot see. The log and the header still work, but the body has no `kaaranam` field, and a validation error gives `K400.10` instead of `K400.5` with the field names. Kaaranam does not add the line for you, because it changes your app's responses, for example with a `traceId`. Controllers do not need it.
+
 **3. Run your app**
 
 Send a request that fails, and read the explanation in the console. In Development it is also in the response.
@@ -209,7 +217,7 @@ X-Kaaranam: K403.1
 }
 ```
 
-Only an empty error response gets a new body, and problem details get an extra field. Any other body stays as it is.
+Only an empty error response gets a new body, and problem details get an extra field. For `Results.Problem` in Minimal APIs, that needs `AddProblemDetails()`. Any other body stays as it is.
 
 In production, the same request gives one log line. It does not name the role, and the caller sees nothing extra:
 

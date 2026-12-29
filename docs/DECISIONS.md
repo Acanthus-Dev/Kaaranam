@@ -20,6 +20,7 @@
 | D14 | The NuGet IDs start with `Acanthus.`. The repository, projects, assemblies and namespaces stay `Kaaranam` | 27 Dec 2026 |
 | D15 | The first published version is `0.1.0-preview.1`. A release starts from a version tag, such as `v0.1.0-preview.1` | 27 Dec 2026 |
 | D16 | K415.1 shows well-known media types at every masking level except Strict. All other values of that header stay class `I` | 29 Dec 2026 |
+| D17 | `1.0.0-rc.1` follows `0.1.0-preview.3` with the same code. Only fixes go in before `1.0.0` | 29 Dec 2026 |
 
 ## Defaults approved by the owner
 

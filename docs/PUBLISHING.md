@@ -15,6 +15,7 @@ A published version can never be changed or deleted, only hidden ("unlisted"). A
 | --- | --- |
 | `0.1.0-preview.1` | 27 December 2026 |
 | `0.1.0-preview.2` | 27 December 2026 |
+| `0.1.0-preview.3` | 29 December 2026 |
 
 ## Publish a version
 
@@ -22,7 +23,7 @@ A published version can never be changed or deleted, only hidden ("unlisted"). A
 
 1. In one pull request, set the version in `Directory.Build.props`, and add the version, the date and the changes to `CHANGELOG.md`.
 2. Merge it when both checks are green.
-3. In GitHub: Releases, Draft a new release. Create the tag on `main`, copy the text from `CHANGELOG.md`, mark a preview as a pre-release, and publish it.
+3. In GitHub: Releases, Draft a new release. Create the tag on `main`, copy the text from `CHANGELOG.md`, mark a preview or a release candidate as a pre-release, and publish it.
 4. Wait for the `build` job of the Release workflow. It checks that the tag matches the version and is on `main`, runs all tests, and packs both packages.
 5. Approve the `publish` job. This is the last point where you can stop.
 6. Wait until nuget.org has checked both packages. Until then they are shown as unlisted. This can take from a few minutes to an hour.

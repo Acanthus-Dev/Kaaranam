@@ -4,7 +4,7 @@ Work in order. A task is done when its checks pass on .NET 10 and .NET 11.
 
 ## Open for the owner
 
-Everything below is built and tested. Nothing is open.
+Everything up to T39 is built and tested. Next are two fixes for `1.0.0` (T40 to T42), then version 1.1 (T43 to T54).
 
 Published: `0.1.0-preview.1` on 27 December 2026 (T23 and T39). The steps for the next version are in `PUBLISHING.md`.
 
@@ -91,11 +91,45 @@ Write the look-alike tests for each group first.
 - [x] **T38. API review.** List every public type for the owner to approve.
 - [x] **T39. Release candidate.** Full test plan, changelog and version. The owner chose `0.1.0-preview.1` (D15). **Stop and ask the owner before publishing.**
 
+## M8. Fixes for 1.0.0
+
+Work on `main`, by pull request. Both problems are in `1.0.0-rc.1`.
+
+- [ ] **T40. A request timeout is blamed on the endpoint.** When ASP.NET Core's own request timeout ends a request, Kaaranam says "Certain: the endpoint returned 504 itself". Add K504.1 as described in `RULES.md`, "Version 1.0.0-rc.2", with its rule page.
+  - Listen to the two events in `FRAMEWORK-CONTRACTS.md` that are marked rc.2. Add a producer "Timeout" after "Exception".
+  - In the same change, set the label of K504.1 from `rc.2` to `1.0`. A test compares the rows marked `0.1` and `1.0` with the built rules, so an earlier change would fail.
+  - Done when the framework's timeout gives K504.1 in all five setups, with a changed `TimeoutStatusCode`, and with `UseExceptionHandler()` after `UseRequestTimeouts()`; and an endpoint that returns 504 or 499 itself still gives KAPP.1.
+- [ ] **T41. Repeat suppression hides different problems.** The key is only rule and route. In Production, this hides a 422 after a 409 from the same endpoint (both KAPP.1), a second type of exception after the first (both K500.99), and a 416 after a 412 without a route (both `KNONE`).
+  - New key: rule, route, status, type name of the root exception, and IDs of the linked rules. Keep the limit of 1,000 entries.
+  - Update "Repeat suppression" in `OUTPUT-AND-MASKING.md` in the same change.
+  - Done when each of these pairs gives two entries, and 1,000 identical 404s still give one line and a skipped count.
+- [ ] **T42. Second release candidate.** Changelog and version `1.0.0-rc.2`. Add `1.0.0-rc.1` to the table in `PUBLISHING.md`, where it is missing. **Stop and ask the owner before publishing.**
+
+## M9. Version 1.1
+
+Work on `next/1.1`, in order. It can start now, but merge T40 and T41 into it before T43.
+
+- [ ] **T43. Contracts.** Turn every row marked 1.1 in `FRAMEWORK-CONTRACTS.md` into a contract test on both frameworks.
+  - Done when each row is marked **Tested**. Report differences that affect a rule before continuing.
+- [ ] **T44. Redirects in the engine.** Let the five redirect statuses reach the engine, with a producer "Redirect", and add the new facts to the evidence. See "Redirects" in `ARCHITECTURE.md`. No rule yet.
+  - Done when an unmatched redirect gives no output, a 304 still takes the fast path, and the public API is unchanged.
+- [ ] **T45. Look-alike tests.** Write the 1.1 pairs of `TESTING.md` group 2 first.
+- [ ] **T46. Sign-in redirects:** K302.1 and K302.2, with the linked reason
+- [ ] **T47. HTTPS redirects:** K307.1 and K307.2
+- [ ] **T48. Loops:** K300.1 to K300.3
+- [ ] **T49. Server and conditions:** K408.1, K412.1, K416.1 and K505.1
+- [ ] **T50. Calls to other services:** K502.1 and K504.2
+- [ ] **T51. Secrets, no interference and robustness.** `TESTING.md` groups 4, 5 and 6 for the new rules, with markers in `Location`, in the query and in the exception of a failed call.
+- [ ] **T52. Documents.** A page for each new rule, the README, and sample endpoints. Extend the pattern in `DocumentationTests` to `1.1`.
+  - Done when that test compares all rules marked `0.1`, `1.0` and `1.1`.
+- [ ] **T53. Benchmark.** Add an ordinary redirect, and compare with the target in `SPEC.md`, Q6.
+- [ ] **T54. Preview.** After `1.0.0` is published: merge to `main`, changelog and version `1.1.0-preview.1`. **Stop and ask the owner before publishing.**
+
 ## Later
 
 | Order | Work | Tasks | Branch |
 | --- | --- | --- | --- |
-| 1 | Version 1.1: redirects, timeouts, 502 and 504 | **Not planned yet.** They start at T40 | `next/1.1`, from `main` |
+| 1 | Version 1.1: redirects, timeouts, 502 and 504 | T43 to T54 | `next/1.1`, from `main` |
 | 2 | Version 2.0: outgoing calls | H01 to H17 in `outgoing/TASKS.md` | `next/2.0`, from `next/1.1` when 1.1 is built |
 
 Until `1.0.0` is out, `main` takes only fixes. Merge every fix into the branches too. After that, `next/1.1` and later `next/2.0` go to `main` by pull request. A release is possible only from `main`.

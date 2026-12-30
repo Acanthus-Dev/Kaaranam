@@ -57,11 +57,12 @@ Check in this order and stop at the first match:
 
 1. Server rejection
 2. Exception, including `BadHttpRequestException`
-3. Rate limiter, host filter or other limit
-4. Routing: no endpoint, or a built-in 405 or 415 endpoint
-5. Authentication or authorization
-6. Binding or validation
-7. The app's own code
+3. The app's own request timeout (from rc.2)
+4. Rate limiter, host filter or other limit
+5. Routing: no endpoint, or a built-in 405 or 415 endpoint
+6. Authentication or authorization
+7. Binding or validation
+8. The app's own code
 
 CORS is evaluated separately on every request with an `Origin` header. Its result is linked to the main explanation, or becomes the main one if the response is otherwise successful.
 
@@ -75,6 +76,19 @@ CORS is evaluated separately on every request with an `Origin` header. Its resul
 6. If nothing matches, use the "None" result. Its rule ID in the log is `KNONE`.
 
 "Endpoint ran" is read from the `ExecutingEndpoint` log event. Without it, a middleware that stops the request after routing would be blamed on the endpoint.
+
+## Redirects (version 1.1)
+
+Today a status below 400 leaves the engine at once. From 1.1:
+
+1. Status 301, 302, 303, 307 and 308 reach the engine. All others below 400, also 304, keep the fast path.
+2. For these statuses, only the rules of the producer "Redirect" and the CORS rules run. Custom rules do not run, as for successful responses.
+3. If no redirect rule matches, there is no result: never `KNONE`, and never a fallback.
+4. For K302.1 and K302.2, the best K401 or K403 rule is linked, including the fallback K401.11.
+
+New facts are internal: whether the request looks like an API call, whether it has a body, whether a proxy reported HTTPS, how `Location` relates to the request's own address, and whether the response sets a cookie. Store these answers, not the header values.
+
+Read `Location` as late as possible, because later middleware may change it.
 
 ## Timing
 

@@ -50,7 +50,8 @@ Run in setups A to E of `../TESTING.md`:
 
 - An endpoint lets the exception escape: K500.12 names the KOUT rule
 - `EnsureSuccessStatusCode()` on a 401
-- The endpoint turns the exception into 502 and 504: K500.12, not K502.1 or K504.1. Without this package: K502.1 and K504.1
+- An exception handler turns the exception into 502 and 504: K500.12, not K502.1 or K504.2. Without this package: K502.1 and K504.2
+- The endpoint catches the exception and returns 502 itself: the outgoing report, and KAPP.1 for the response
 - The endpoint catches the exception and returns 200: only the outgoing report
 - Two parallel calls, one fails: K500.12 names the right one
 

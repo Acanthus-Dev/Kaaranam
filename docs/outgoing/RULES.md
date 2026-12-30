@@ -111,7 +111,7 @@ KOUT.99 is matched in the outer handler, not through K500.12. KOUT.33 and KOUT.3
 | K500.12 | Status 500 or higher, and the request's exception belongs to a recorded call, or matches KOUT.31 to KOUT.34 | C | A call to `{service:N}` failed: `{the KOUT text}` | The fix of that KOUT rule |
 
 - K500.12 takes the confidence of the KOUT rule it names.
-- It also covers an app that turns the exception into 502 or 504. K502.1 and K504.1 from version 1.1 then step back: they are for apps without this package, and for calls it cannot see.
+- It also covers an app that turns the exception into 502 or 504. K502.1 and K504.2 from version 1.1 then step back: they are for apps without this package, and for calls it cannot see.
 - A Hint becomes Likely here, because the failure did reach the caller.
 - Add K500.12 to `../RULES.md` in the same change as its code. A test compares that file with the built rules.
 

@@ -33,7 +33,8 @@ These are the ASP.NET Core signals Kaaranam relies on. Most are not a promised p
 | `Microsoft.AspNetCore.Routing.EndpointMiddleware` | Information | 0 | `ExecutingEndpoint` | None. Shows that the endpoint ran | Tested |
 | `Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware` | Information | 4 | `ExecutingEndpoint` | None. The same, for endpoints that skip the middleware between | Source |
 | `Microsoft.AspNetCore.Server.Kestrel.BadRequests` | Debug | 17 | `ConnectionBadRequest` | The exception. There is no `HttpContext` | Tested |
-| `Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware` | Debug | 1 | `RedirectingToHttps` | `redirect` | Source (v1.1) |
+| `Microsoft.AspNetCore.Http.Timeouts.RequestTimeoutsMiddleware` | Warning | 1 | `TimeoutExceptionHandled` | None. For rc.2 | Ran |
+| `Microsoft.AspNetCore.Diagnostics.ExceptionHandlerMiddleware` | Debug | 4 | `RequestAborted` | None. For rc.2 | Ran |
 
 When an app uses the Minimal API source generator, the same binding events come from a category named after the generator type, `Microsoft.AspNetCore.Http.RequestDelegateGenerator.RequestDelegateGenerator`. **Tested**: the test project turns the generator on.
 
@@ -45,11 +46,41 @@ Events 8 and 10 have no rule. A response with only one of them gets "No explanat
 
 In Development, Minimal APIs throw a `BadHttpRequestException` in place of events 2 to 11. Its message has the same facts.
 
+### Request timeouts (rc.2)
+
+- The middleware logs the event, clears the response and then sets the status. **Ran**
+- It does nothing while a debugger is attached. **Source**, both versions. A test must not run under a debugger.
+- If `UseExceptionHandler()` is called after `UseRequestTimeouts()`, the exception handler sees the cancelled request first. It logs `RequestAborted` and sets 499, although the caller is still there. The timeout event is then missing. **Ran**
+- When the caller really left, `HttpContext.RequestAborted` is still cancelled at the end of the request, and Kaaranam writes nothing (B7). After a timeout, the middleware has put the original token back. **Source**, both versions
+
 ## Diagnostic events
 
 Not used. Subscribing to the `DiagnosticListener` changes the app's own log: `ControllerActionInvoker` then writes `ActionMethodExecuted` at Information. **Tested** on both versions. The log events and features on this page give the same facts.
 
 Kestrel's `ConnectionBadRequest` is also logged for requests that reached the app, and again when Kestrel reads the rest of an unused body (`ConsumeAsync` in the stack). Both must be skipped.
+
+## Signals for version 1.1
+
+**Ran** here means on .NET 10, on Linux, with a throwaway version of the rules on 30 December 2026. The .NET 11 source has the same code for request timeouts, static files, HTTPS redirection and cookie events.
+
+| Signal | Meaning | Checked |
+| --- | --- | --- |
+| Challenge, then a redirect | Cookie and OAuth schemes both use the authentication service, so the existing collector sees them | Ran |
+| Forbidden, then a redirect | The cookie scheme's "access denied" page. The K403 rules work without a change | Ran |
+| `Location` with `https` and the same host and path | HTTPS redirection, and `[RequireHttps]` | Ran |
+| `X-Forwarded-Proto` still in the request, and the request is HTTP | No forwarded headers middleware handled it, or it does not trust the proxy | Ran |
+| `DisableCookieRedirect()` | The endpoint returns 401, and K401.1 explains it. It affects cookie schemes only | Ran |
+| `BadHttpRequestException` with 408 | Slow body: 408, or 500 with `UseExceptionHandler` on .NET 10, with K500.11 linked. For a Minimal API JSON body: 408 | Ran |
+| `ConnectionBadRequest` with 408 or 505 | Slow headers, or an unknown HTTP version. There is no `HttpContext` | Ran |
+| `Content-Range: bytes */<length>` on a 416 | Sent by static files and by `Results.File` | Ran |
+| 412 from static files | No endpoint ran | Ran |
+| `HttpRequestException.StatusCode` | Set by `EnsureSuccessStatusCode()`. `HttpRequestError` is then `Unknown` | Ran |
+| `TaskCanceledException` around `TimeoutException`, "HttpClient.Timeout" | The client's timeout | Ran |
+| `TimeoutException`, "ConnectTimeout" | The handler's connection timeout | Source |
+
+.NET's `HttpClient` removes `Authorization` whenever it follows a redirect. **Source**, both versions
+
+`[ApiController]` endpoints and Minimal APIs that return an object get 401 instead of a redirect. Minimal APIs that return a string, and MVC pages, are redirected, even when JSON was requested. **Ran**
 
 ## Items and features
 

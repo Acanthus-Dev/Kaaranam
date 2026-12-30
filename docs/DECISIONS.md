@@ -26,6 +26,25 @@
 | D20 | Order after 1.0: first the rules of 1.1, then the package for outgoing calls | 30 Dec 2026 |
 | D21 | Work on 1.1 and 2.0 can start now, on separate branches. `main` takes only fixes until `1.0.0` is out | 30 Dec 2026 |
 | D22 | A call that succeeded after retries is reported only when hints are on | 30 Dec 2026 |
+| D23 | The two problems found in `1.0.0-rc.1` are fixed before `1.0.0`: the wrong explanation of a request timeout, and unexplained errors that hide each other in production. They are released as `1.0.0-rc.2` | 30 Dec 2026 |
+| D24 | Kaaranam stays silent when the caller has left, as in B7. The planned rule K499.1 is dropped | 30 Dec 2026 |
+| D25 | A redirect to a sign-in page is explained only if the request looks like an API call | 30 Dec 2026 |
+| D26 | A redirect to HTTPS is explained only if a token or a body was sent | 30 Dec 2026 |
+| D27 | Only an address that redirects to itself is reported as a loop. Nothing is kept between requests | 30 Dec 2026 |
+| D28 | Version 1.1 already gives a short explanation when a failed call to another service ends the request | 30 Dec 2026 |
+
+## Version 1.1, for the owner to approve
+
+Proposed while planning on 30 December 2026. They go a little further than the answers above.
+
+| ID | Proposal | Reason |
+| --- | --- | --- |
+| V1 | T41 also separates different statuses and exception types of the same rule | D23 was about unexplained errors. The same mistake hides explained ones too |
+| V2 | K302.2: API call sent to the "access denied" page | The same problem as D25, for a caller who is signed in |
+| V3 | K307.2: CORS check redirected to HTTPS, although it has no token or body | Browsers always block the call, and their message does not name the reason |
+| V4 | K300.2 and K300.3: two more loops that one request can prove | HTTPS behind a proxy, and a sign-in page that requires signing in |
+| V5 | `Location` is never shown | It can contain return addresses and sign-in values |
+| V6 | 1.1 is first published as `1.1.0-preview.1` | Redirects get output for the first time, so try it before it becomes a promise |
 
 ## Outgoing calls, approved by the owner
 

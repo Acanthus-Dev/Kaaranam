@@ -7,7 +7,7 @@ All tests run on .NET 10 and .NET 11.
 | Host | Use for |
 | --- | --- |
 | In-memory test server | Most rules |
-| Real Kestrel on a free port | K400.9, K413.1, unhandled exceptions, and anything about what the client receives |
+| Real Kestrel on a free port | K400.9, K413.1, K408.1, K505.1, unhandled exceptions, and anything about what the client receives |
 
 The in-memory server does not raise Kestrel's events and treats unhandled exceptions differently.
 
@@ -49,6 +49,31 @@ These pairs give the same status and must get different rules.
 | Wrong value type | Broken JSON | K400.1 and K400.3 |
 | Rate limit | Unhealthy check | K503.1 and K503.2 |
 | `DELETE` on a GET route | Preflight without CORS | K405.1 and K405.2 |
+| Framework's request timeout | Endpoint returns 504 | K504.1 and KAPP.1 (rc.2) |
+| Timeout with the exception handler registered after it | Endpoint returns 499 | K504.1, Likely, and KAPP.1 (rc.2) |
+
+For version 1.1. "Nothing" means no log entry and no header:
+
+| Request 1 | Request 2 | Expected |
+| --- | --- | --- |
+| Sign-in redirect with `Accept: application/json` | The same with `Accept: text/html` | K302.1 and nothing |
+| Sign-in redirect with a token | Sign-in redirect without any of the signs | K302.1 with K401.2 linked, and nothing |
+| `fetch` with `Sec-Fetch-Dest: empty` | The same as a prefetch | K302.1 and nothing |
+| Missing role, JSON requested | Missing role, page requested | K302.2 with K403.1 linked, and nothing |
+| Redirect to a sign-in page | The sign-in page redirects to itself, page requested | K302.1 or nothing, and K300.3 |
+| HTTPS redirect with a token | HTTPS redirect without token and body | K307.1 and nothing |
+| HTTPS redirect of a preflight | HTTPS redirect of a POST with a body | K307.2 and K307.1 |
+| HTTPS redirect with a token | The same with `X-Forwarded-Proto: https` | K307.1 and K300.2 |
+| `X-Forwarded-Proto: https`, not handled | The same with `UseForwardedHeaders()` from a trusted proxy | K300.2, and no redirect |
+| `/a` redirects to `/a` | `/a` redirects to `/b` | K300.1 and nothing |
+| `/a` redirects to `/a` | The same, and sets a cookie | K300.1 and nothing |
+| `/A` redirects to `/a` | `/a` redirects to `/a?page=2` | Nothing for both |
+| Body sent too slowly | Endpoint returns 408 | K408.1 and KAPP.1 |
+| Range past the end of a file | Endpoint returns 416 | K416.1 and KAPP.1 |
+| `If-Match` with an old `ETag` | Endpoint returns 412 without a condition | K412.1 and KAPP.1 |
+| `HttpClient` cannot connect | Database cannot connect | K502.1 and K500.6 |
+| `HttpClient` timeout | Framework's request timeout during a call | K504.2 and K504.1 |
+| Failed call escapes | Endpoint catches it and returns 502 | K502.1 and KAPP.1 |
 
 ### 3. Linked causes
 
@@ -72,6 +97,8 @@ Also check that the app's own console output does not change at its usual log le
 Send known marker values as a token, cookie, password field, connection string and private key. Cause as many different errors as possible at each masking level. Search every log line, header and body for the markers. Any match fails the build.
 
 Include an exception whose message contains a full JWT.
+
+From 1.1, also put markers into the return address and the `state` value of a sign-in redirect.
 
 ### 6. Robustness
 

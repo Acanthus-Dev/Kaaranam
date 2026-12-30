@@ -69,7 +69,7 @@ K500.12 matches when an exception in the incoming request's chain is the same ob
 - It is a main rule with a higher specificity than K500.6 and K500.10.
 - It names the client and repeats the KOUT explanation. The code of the other service is not the app's bug, so the fix is that of the KOUT rule.
 - `EnsureSuccessStatusCode()` creates a new exception. Match it by `HttpRequestException.StatusCode` and the most recent call with that status. This is Likely.
-- Version 1.1 adds K502.1 and K504.1 first. When a recorded call is found, K500.12 replaces them. K502.1 and K504.1 must therefore not match when the evidence has a recorded call for the exception.
+- Version 1.1 adds K502.1 and K504.2 first. When a recorded call is found, K500.12 replaces them. K502.1 and K504.2 must therefore not match when the evidence has a recorded call for the exception.
 
 ## Changes needed in the main package
 

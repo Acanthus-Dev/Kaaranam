@@ -48,6 +48,11 @@ public class RuleTests(SharedApps apps) : IClassFixture<SharedApps>
     private static readonly Case[] _cases =
     [
         new("K400.1", "Certain", "Parameter count expects int, but got 'abc'", "GET", "/count?count=abc"),
+        new("K400.1", "Certain", "Parameter count expects int, but got 'abc'", "GET", "/optional?count=abc"),
+        new("K400.1", "Certain", "Parameter id expects Guid, but got 'abc'", "GET", "/optional-guid?id=abc"),
+        new("K400.1", "Certain", "Parameter day expects DayOfWeek, but got 'abc'", "GET", "/optional-day?day=abc"),
+        new("K400.1", "Certain", "Parameter ids expects int[], but got 'abc'", "GET", "/ids?ids=abc"),
+        new("K400.1", "Certain", "Parameter ids expects int[], but got 'abc'", "GET", "/optional-ids?ids=abc"),
         new("K400.2", "Certain", "Required parameter count was not sent in the query string", "GET", "/count"),
         new("K400.3", "Certain", "The JSON body is invalid at $.quantity", "POST", "/json", Json("""{"quantity":"many"}""")),
         new("K400.3", "Certain", "The JSON body is invalid at $.quantity", "POST", "/api/orders", Json("""{"quantity":"many"}""")),

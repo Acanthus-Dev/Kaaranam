@@ -135,6 +135,11 @@ public static class TestApplication
 
         // 400
         app.MapGet("/count", (int count) => count);
+        app.MapGet("/optional", (int? count) => count);
+        app.MapGet("/optional-guid", (Guid? id) => id);
+        app.MapGet("/optional-day", (DayOfWeek? day) => day);
+        app.MapGet("/ids", (int[] ids) => ids.Length);
+        app.MapGet("/optional-ids", (int?[] ids) => ids.Length);
         app.MapGet("/pin", (int pin) => pin);
         app.MapPost("/json", (Order order) => order.Quantity);
         app.MapPost("/form", ([FromForm] string name) => name);

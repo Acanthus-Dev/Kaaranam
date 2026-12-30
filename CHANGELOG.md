@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.0 (not released yet)
+
+- K400.1 names the type of an optional or array parameter: `int` for `int? count`, and `int[]` for `int[] ids`. Before, it said `Nullable<…>` and `int<…>`.
+
 ## 1.0.0-rc.2 (30 December 2026)
 
 Second release candidate for version 1.0, with two fixes.

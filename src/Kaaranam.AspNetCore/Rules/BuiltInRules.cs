@@ -37,12 +37,23 @@ internal static class BuiltInRules
 /// <summary>Short forms that the rule files share.</summary>
 internal static class RuleText
 {
-    /// <summary>"System.Int32" and "Shop.Orders.IOrderStore" become "Int32" and "IOrderStore". Generic arguments keep their form.</summary>
+    /// <summary>"System.Int32" and "Shop.Orders.IOrderStore" become "Int32" and "IOrderStore". "Nullable&lt;int&gt;" becomes "int", and arrays keep their "[]".</summary>
     public static string ShortType(string? type)
     {
         if (string.IsNullOrEmpty(type))
         {
             return "a value";
+        }
+
+        if (type.EndsWith("[]", StringComparison.Ordinal))
+        {
+            return ShortType(type[..^2]) + "[]";
+        }
+
+        const string nullable = "Nullable<";
+        if (type.StartsWith(nullable, StringComparison.Ordinal) && type.EndsWith('>'))
+        {
+            return ShortType(type[nullable.Length..^1]);
         }
 
         int generic = type.IndexOfAny(['`', '<', '[']);

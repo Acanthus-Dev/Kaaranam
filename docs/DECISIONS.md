@@ -33,11 +33,11 @@
 | D27 | Only an address that redirects to itself is reported as a loop. Nothing is kept between requests | 30 Dec 2026 |
 | D28 | Version 1.1 already gives a short explanation when a failed call to another service ends the request | 30 Dec 2026 |
 
-## Version 1.1, for the owner to approve
+## Version 1.1, approved by the owner
 
-Proposed while planning on 30 December 2026. They go a little further than the answers above.
+Proposed while planning and approved on 30 December 2026. They go a little further than D23 to D28.
 
-| ID | Proposal | Reason |
+| ID | Decision | Reason |
 | --- | --- | --- |
 | V1 | T41 also separates different statuses and exception types of the same rule | D23 was about unexplained errors. The same mistake hides explained ones too |
 | V2 | K302.2: API call sent to the "access denied" page | The same problem as D25, for a caller who is signed in |

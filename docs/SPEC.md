@@ -81,4 +81,4 @@ The order is 1.0, 1.1, then 2.0. Version 1.2 has no fixed place yet. If it comes
 
 The jump to 2.0 is the owner's choice (D19). It breaks nothing in the existing packages, and the changelog should say so.
 
-The published previews already contain everything listed for 1.0. `1.0.0-rc.1` has the same code as `0.1.0-preview.3`; only fixes go in before `1.0.0`. Two are planned for `1.0.0-rc.2`: T40 and T41.
+The published previews already contain everything listed for 1.0. `1.0.0-rc.1` has the same code as `0.1.0-preview.3`; only fixes go in before `1.0.0`. `1.0.0-rc.2` has two: T40 and T41.

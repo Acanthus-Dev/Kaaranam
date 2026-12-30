@@ -11,7 +11,8 @@ internal enum Producer
     Authorization = 16,
     Binding = 32,
     App = 64,
-    Any = Server | Exception | Limit | Routing | Authorization | Binding | App,
+    Timeout = 128,
+    Any = Server | Exception | Timeout | Limit | Routing | Authorization | Binding | App,
 }
 
 internal enum RuleKind

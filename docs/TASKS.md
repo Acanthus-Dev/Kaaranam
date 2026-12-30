@@ -95,15 +95,16 @@ Write the look-alike tests for each group first.
 
 Work on `main`, by pull request. Both problems are in `1.0.0-rc.1`.
 
-- [ ] **T40. A request timeout is blamed on the endpoint.** When ASP.NET Core's own request timeout ends a request, Kaaranam says "Certain: the endpoint returned 504 itself". Add K504.1 as described in `RULES.md`, "Version 1.0.0-rc.2", with its rule page.
+- [x] **T40. A request timeout is blamed on the endpoint.** When ASP.NET Core's own request timeout ends a request, Kaaranam says "Certain: the endpoint returned 504 itself". Add K504.1 as described in `RULES.md`, "Version 1.0.0-rc.2", with its rule page.
   - Listen to the two events in `FRAMEWORK-CONTRACTS.md` that are marked rc.2. Add a producer "Timeout" after "Exception".
   - In the same change, set the label of K504.1 from `rc.2` to `1.0`. A test compares the rows marked `0.1` and `1.0` with the built rules, so an earlier change would fail.
   - Done when the framework's timeout gives K504.1 in all five setups, with a changed `TimeoutStatusCode`, and with `UseExceptionHandler()` after `UseRequestTimeouts()`; and an endpoint that returns 504 or 499 itself still gives KAPP.1.
-- [ ] **T41. Repeat suppression hides different problems.** The key is only rule and route. In Production, this hides a 422 after a 409 from the same endpoint (both KAPP.1), a second type of exception after the first (both K500.99), and a 416 after a 412 without a route (both `KNONE`).
+- [x] **T41. Repeat suppression hides different problems.** The key is only rule and route. In Production, this hides a 422 after a 409 from the same endpoint (both KAPP.1), a second type of exception after the first (both K500.99), and a 416 after a 412 without a route (both `KNONE`).
   - New key: rule, route, status, type name of the root exception, and IDs of the linked rules. Keep the limit of 1,000 entries.
   - Update "Repeat suppression" in `OUTPUT-AND-MASKING.md` in the same change.
   - Done when each of these pairs gives two entries, and 1,000 identical 404s still give one line and a skipped count.
-- [ ] **T42. Second release candidate.** Changelog and version `1.0.0-rc.2`. Add `1.0.0-rc.1` to the table in `PUBLISHING.md`, where it is missing. **Stop and ask the owner before publishing.**
+- [x] **T42. Second release candidate.** Changelog and version `1.0.0-rc.2`. Add `1.0.0-rc.1` to the table in `PUBLISHING.md`, where it is missing. **Stop and ask the owner before publishing.**
+- [ ] **T55. Version 1.0.0.** After the owner has tested `1.0.0-rc.2` in a real app: the same code if nothing serious was found, otherwise `1.0.0-rc.3` first. Changelog, version, README status, and `1.0.0-rc.2` in the table in `PUBLISHING.md`. The GitHub release is not a pre-release. **Stop and ask the owner before publishing.**
 
 ## M9. Version 1.1
 

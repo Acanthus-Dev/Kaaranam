@@ -57,7 +57,7 @@ Check in this order and stop at the first match:
 
 1. Server rejection
 2. Exception, including `BadHttpRequestException`
-3. The app's own request timeout (from rc.2)
+3. The app's own request timeout
 4. Rate limiter, host filter or other limit
 5. Routing: no endpoint, or a built-in 405 or 415 endpoint
 6. Authentication or authorization

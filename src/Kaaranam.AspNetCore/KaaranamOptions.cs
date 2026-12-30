@@ -80,7 +80,7 @@ public sealed class KaaranamOutputOptions
     public bool Hints { get; set; }
 
     /// <summary>
-    /// The same rule on the same route is logged once in this time. Zero turns this off.
+    /// The same problem on the same route is logged once in this time. Zero turns this off.
     /// The default is zero in Development and 60 seconds elsewhere.
     /// </summary>
     public TimeSpan RepeatWindow

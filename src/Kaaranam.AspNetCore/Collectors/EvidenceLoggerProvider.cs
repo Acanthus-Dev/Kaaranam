@@ -24,6 +24,8 @@ internal sealed class EvidenceLoggerProvider : ILoggerProvider
         [Categories.HostFiltering] = (LogLevel.Information, [Events.NoAllowedHostMatched, Events.RequestRejectedMissingHost]),
         [Categories.EndpointMiddleware] = (LogLevel.Information, [Events.ExecutingEndpoint]),
         [Categories.EndpointRoutingMiddleware] = (LogLevel.Information, [Events.ExecutingEndpoint]),
+        [Categories.RequestTimeouts] = (LogLevel.Warning, [Events.TimeoutExceptionHandled]),
+        [Categories.ExceptionHandler] = (LogLevel.Debug, [Events.RequestAborted]),
         [Categories.KestrelBadRequests] = (LogLevel.Debug, [Events.ConnectionBadRequest]),
     };
 
@@ -124,6 +126,12 @@ internal sealed class EvidenceLoggerProvider : ILoggerProvider
                     break;
                 case Events.RequestRejectedLimitsExceeded:
                     evidence.SetRateLimited();
+                    break;
+                case Events.TimeoutExceptionHandled:
+                    evidence.SetTimedOut();
+                    break;
+                case Events.RequestAborted:
+                    evidence.SetHandledAsAborted();
                     break;
                 case Events.NoCorsPolicyFound:
                     evidence.SetNoCorsPolicy();

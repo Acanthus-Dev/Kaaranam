@@ -33,8 +33,8 @@ These are the ASP.NET Core signals Kaaranam relies on. Most are not a promised p
 | `Microsoft.AspNetCore.Routing.EndpointMiddleware` | Information | 0 | `ExecutingEndpoint` | None. Shows that the endpoint ran | Tested |
 | `Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware` | Information | 4 | `ExecutingEndpoint` | None. The same, for endpoints that skip the middleware between | Source |
 | `Microsoft.AspNetCore.Server.Kestrel.BadRequests` | Debug | 17 | `ConnectionBadRequest` | The exception. There is no `HttpContext` | Tested |
-| `Microsoft.AspNetCore.Http.Timeouts.RequestTimeoutsMiddleware` | Warning | 1 | `TimeoutExceptionHandled` | None. For rc.2 | Ran |
-| `Microsoft.AspNetCore.Diagnostics.ExceptionHandlerMiddleware` | Debug | 4 | `RequestAborted` | None. For rc.2 | Ran |
+| `Microsoft.AspNetCore.Http.Timeouts.RequestTimeoutsMiddleware` | Warning | 1 | `TimeoutExceptionHandled` | None | Tested |
+| `Microsoft.AspNetCore.Diagnostics.ExceptionHandlerMiddleware` | Debug | 4 | `RequestAborted` | None. Counts only with status 499 while the caller is still connected | Tested |
 
 When an app uses the Minimal API source generator, the same binding events come from a category named after the generator type, `Microsoft.AspNetCore.Http.RequestDelegateGenerator.RequestDelegateGenerator`. **Tested**: the test project turns the generator on.
 
@@ -46,12 +46,12 @@ Events 8 and 10 have no rule. A response with only one of them gets "No explanat
 
 In Development, Minimal APIs throw a `BadHttpRequestException` in place of events 2 to 11. Its message has the same facts.
 
-### Request timeouts (rc.2)
+### Request timeouts
 
 - The middleware logs the event, clears the response and then sets the status. **Ran**
 - It does nothing while a debugger is attached. **Source**, both versions. A test must not run under a debugger.
-- If `UseExceptionHandler()` is called after `UseRequestTimeouts()`, the exception handler sees the cancelled request first. It logs `RequestAborted` and sets 499, although the caller is still there. The timeout event is then missing. **Ran**
-- When the caller really left, `HttpContext.RequestAborted` is still cancelled at the end of the request, and Kaaranam writes nothing (B7). After a timeout, the middleware has put the original token back. **Source**, both versions
+- If `UseExceptionHandler()` is called after `UseRequestTimeouts()`, the exception handler sees the cancelled request first. It logs `RequestAborted` and sets 499, although the caller is still there. The timeout event is then missing. **Tested**
+- When the caller really left, `HttpContext.RequestAborted` is still cancelled at the end of the request, and Kaaranam writes nothing (B7), **Tested**. After a timeout, the middleware has put the original token back. **Source**, both versions
 
 ## Diagnostic events
 

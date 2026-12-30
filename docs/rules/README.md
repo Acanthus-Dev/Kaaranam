@@ -47,6 +47,7 @@ One page per rule. [RULES.md](../RULES.md) is the source of truth for matching a
 | [KCORS.4](KCORS.4.md) | No CORS policy was found | Certain |
 | [K503.1](K503.1.md) | The rate limit was reached | Certain |
 | [K503.2](K503.2.md) | A health check reported Unhealthy | Likely |
+| [K504.1](K504.1.md) | The app's request timeout ended the request | Certain |
 | [K500.1](K500.1.md) | A service is not registered | Certain |
 | [K500.2](K500.2.md) | A scoped service was used by a singleton | Certain |
 | [K500.3](K500.3.md) | The returned object refers back to itself | Certain |

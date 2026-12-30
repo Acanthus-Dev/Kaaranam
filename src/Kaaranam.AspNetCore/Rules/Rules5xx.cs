@@ -40,6 +40,27 @@ internal sealed class HealthCheckRule() : BuiltInRule("K503.2", Producer.App)
             : null;
 }
 
+internal sealed class RequestTimeoutRule() : BuiltInRule("K504.1", Producer.Timeout)
+{
+    public override Explanation? Explain(ResponseEvidence evidence)
+    {
+        if (!evidence.TimedOut && !evidence.WronglyAborted)
+        {
+            return null;
+        }
+
+        MaskedText why = Of(
+            "The app's own request timeout stopped {0} before it was finished", Name(evidence.EndpointName ?? "the request"));
+        return evidence.TimedOut
+            ? Explanation.Create(
+                Confidence.Certain, why,
+                "Find out what is slow there. If it needs longer, give this endpoint more time with WithRequestTimeout or [RequestTimeout]")
+            : Explanation.Create(
+                Confidence.Likely, why,
+                "Call UseExceptionHandler() before UseRequestTimeouts(). Otherwise the timeout is reported as if the caller had left");
+    }
+}
+
 /// <summary>Looks through wrapped exceptions for the cause.</summary>
 internal static class ExceptionChain
 {

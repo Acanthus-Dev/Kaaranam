@@ -180,6 +180,7 @@ It works with controllers, Minimal APIs, MVC and Razor Pages.
 | 405, 406, 413, 415 | The allowed methods, the accepted types, or the size limit that was reached |
 | 500 | The root cause, such as a missing service, a JSON cycle, a `DbContext` used twice at once, or a non-UTC date for PostgreSQL |
 | 503 | That your own rate limiter or health check sent it |
+| 504 | That your own request timeout ended the request, not the endpoint |
 | "Blocked by CORS policy" | The origin, method or header to add, or the real error hidden behind it |
 
 [All rules](https://github.com/Acanthus-Dev/Kaaranam/blob/main/docs/rules/README.md)
@@ -194,7 +195,7 @@ The defaults follow the environment:
 | `X-Kaaranam` response header | On | Off |
 | `kaaranam` field in the response body | On | Off |
 | Masking | Standard | Strict |
-| The same rule on the same route | Logged every time | Logged once in 60 seconds |
+| The same problem on the same route | Logged every time | Logged once in 60 seconds |
 
 In Development, the response itself carries the explanation:
 

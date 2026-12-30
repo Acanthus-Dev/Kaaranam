@@ -86,6 +86,12 @@ public sealed class ResponseEvidence
 
     internal bool RateLimited { get; init; }
 
+    /// <summary>The framework's request timeout ended the request.</summary>
+    internal bool TimedOut { get; init; }
+
+    /// <summary>The exception handler reported that the caller has left, but the caller is still there.</summary>
+    internal bool WronglyAborted { get; init; }
+
     internal bool HostRejected { get; init; }
 
     internal string? RejectedHost { get; init; }

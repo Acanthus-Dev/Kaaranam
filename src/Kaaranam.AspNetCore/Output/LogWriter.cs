@@ -21,7 +21,7 @@ internal sealed class LogWriter(ILogger logger, Masker masker, KaaranamOutputOpt
         string rule = result.Main?.RuleId ?? ExplanationResult.NoRuleId;
 
         if (!logger.IsEnabled(level) ||
-            !suppressor.ShouldWrite(rule, evidence.RoutePattern ?? "", out int skipped))
+            !suppressor.ShouldWrite(RepeatKey.For(result), out int skipped))
         {
             return;
         }

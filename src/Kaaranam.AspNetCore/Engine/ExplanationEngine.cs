@@ -79,6 +79,11 @@ internal sealed partial class ExplanationEngine
             return Producer.Exception;
         }
 
+        if (evidence.TimedOut || evidence.WronglyAborted)
+        {
+            return Producer.Timeout;
+        }
+
         if (evidence.RateLimited || evidence.HostRejected)
         {
             return Producer.Limit;

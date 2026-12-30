@@ -1,6 +1,13 @@
 # Changelog
 
-## 1.0.0-rc.1 (29 December 2026)
+## 1.0.0-rc.2 (30 December 2026)
+
+Second release candidate for version 1.0, with two fixes.
+
+- New rule K504.1: when the app's own request timeout ends a request, Kaaranam says so. Before, it said with full certainty that the endpoint had returned the status itself.
+- In production, a different problem on the same route is no longer hidden as a repeat. An entry is now skipped only if the rule, route, status, type of exception and linked rules are all the same. Before, a 422 after a 409 from the same endpoint was not logged.
+
+## 1.0.0-rc.1 (30 December 2026)
 
 First release candidate for version 1.0. The code is the same as in `0.1.0-preview.3`. If no serious problem is found, it becomes `1.0.0`.
 

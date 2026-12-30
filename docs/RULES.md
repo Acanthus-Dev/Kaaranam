@@ -141,7 +141,7 @@ One rule moves forward from 1.1, because without it `1.0.0-rc.1` gives a wrong e
 
 | ID | Match | C | Ver | Why | Fix |
 | --- | --- | --- | --- | --- | --- |
-| K504.1 | `TimeoutExceptionHandled`, with any status; or status 499, `RequestAborted` from the exception handler, and the caller is still connected | C | rc.2 | The app's own request timeout stopped `{endpoint:N}` before it was finished | Find out what is slow there. If it needs longer, give this endpoint more time with `WithRequestTimeout` or `[RequestTimeout]` |
+| K504.1 | `TimeoutExceptionHandled`, with any status; or status 499, `RequestAborted` from the exception handler, and the caller is still connected | C | 1.0 | The app's own request timeout stopped `{endpoint:N}` before it was finished | Find out what is slow there. If it needs longer, give this endpoint more time with `WithRequestTimeout` or `[RequestTimeout]` |
 
 - The status of a request timeout is 504 by default, but a policy can change it. Match the event, not the status.
 - In the 499 case the rule is Likely, and its fix is another one: "Call `UseExceptionHandler()` before `UseRequestTimeouts()`. Otherwise the timeout is reported as if the caller had left".

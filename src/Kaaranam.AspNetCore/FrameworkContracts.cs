@@ -20,6 +20,8 @@ internal static partial class FrameworkContracts
         public const string HostFiltering = "Microsoft.AspNetCore.HostFiltering.HostFilteringMiddleware";
         public const string EndpointMiddleware = "Microsoft.AspNetCore.Routing.EndpointMiddleware";
         public const string EndpointRoutingMiddleware = "Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware";
+        public const string RequestTimeouts = "Microsoft.AspNetCore.Http.Timeouts.RequestTimeoutsMiddleware";
+        public const string ExceptionHandler = "Microsoft.AspNetCore.Diagnostics.ExceptionHandlerMiddleware";
         public const string KestrelBadRequests = "Microsoft.AspNetCore.Server.Kestrel.BadRequests";
     }
 
@@ -50,6 +52,8 @@ internal static partial class FrameworkContracts
         public const string RequestRejectedMissingHost = "RequestRejectedMissingHost";
         public const string UnhandledException = "UnhandledException";
         public const string ExecutingEndpoint = "ExecutingEndpoint";
+        public const string TimeoutExceptionHandled = "TimeoutExceptionHandled";
+        public const string RequestAborted = "RequestAborted";
         public const string ConnectionBadRequest = "ConnectionBadRequest";
     }
 

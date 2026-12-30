@@ -58,6 +58,6 @@ body:
     attributes:
       label: Kaaranam version
       description: Say also if you use Acanthus.Kaaranam.JwtBearer.
-      placeholder: 1.0.0-rc.1, with JwtBearer
+      placeholder: 1.0.0-rc.2, with JwtBearer
     validations:
       required: true

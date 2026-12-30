@@ -16,6 +16,7 @@ A published version can never be changed or deleted, only hidden ("unlisted"). A
 | `0.1.0-preview.1` | 27 December 2026 |
 | `0.1.0-preview.2` | 27 December 2026 |
 | `0.1.0-preview.3` | 29 December 2026 |
+| `1.0.0-rc.1` | 30 December 2026 |
 
 ## Publish a version
 

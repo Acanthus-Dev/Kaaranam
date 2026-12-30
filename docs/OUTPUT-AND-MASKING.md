@@ -37,7 +37,7 @@ Also: KCORS.3  The browser will report a CORS error, but the real problem is the
 
 Structured values, in every environment: `RuleId`, `Confidence`, `StatusCode`, `Method`, `Route`, `Why`, `Fix`, `LinkedRules`, `TraceId`. When present: `Evidence`, `CodeSample` and `Skipped`. `RuleId` is `KNONE` when nothing matched. Use the route pattern, not the raw path, whenever an endpoint is known.
 
-**Repeat suppression** stops scanners from filling production logs. The same rule on the same route is logged once per window. The next entry says how many were skipped. Limit the number of tracked entries, so memory cannot grow without bound.
+**Repeat suppression** stops scanners from filling production logs. The same problem is logged once per window: the same rule, route, status, type of the root exception and linked rules. So a 422 is still logged after a 409 from the same endpoint. The next entry says how many were skipped. Limit the number of tracked entries, so memory cannot grow without bound.
 
 ## Response header
 

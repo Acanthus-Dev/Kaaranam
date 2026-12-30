@@ -208,6 +208,9 @@ internal sealed class RequestState(KaaranamRuntime runtime, HttpContext context)
             InvalidMvcJson = evidence is { InvalidMvcJson: true },
             NoFormatter = evidence is { NoFormatter: true },
             RateLimited = evidence is { RateLimited: true },
+            TimedOut = evidence is { TimedOut: true },
+            WronglyAborted = statusCode == StatusCodes.Status499ClientClosedRequest &&
+                evidence is { HandledAsAborted: true } && !context.RequestAborted.IsCancellationRequested,
             HostRejected = evidence is { HostRejected: true },
             RejectedHost = evidence?.RejectedHost,
             HasAuthorizationHeader = request.Headers.Authorization.Count > 0,

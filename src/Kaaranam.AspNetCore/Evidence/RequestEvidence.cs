@@ -37,6 +37,12 @@ internal sealed class RequestEvidence
 
     public bool RateLimited { get; private set; }
 
+    /// <summary>The framework's request timeout ended the request.</summary>
+    public bool TimedOut { get; private set; }
+
+    /// <summary>The exception handler took a cancelled request for a caller who has left.</summary>
+    public bool HandledAsAborted { get; private set; }
+
     public bool HostRejected { get; private set; }
 
     public string? RejectedHost { get; private set; }
@@ -146,6 +152,10 @@ internal sealed class RequestEvidence
     public void SetNoFormatter() => Set(() => NoFormatter = true);
 
     public void SetRateLimited() => Set(() => RateLimited = true);
+
+    public void SetTimedOut() => Set(() => TimedOut = true);
+
+    public void SetHandledAsAborted() => Set(() => HandledAsAborted = true);
 
     public void SetHostRejected(string? host) => Set(() =>
     {

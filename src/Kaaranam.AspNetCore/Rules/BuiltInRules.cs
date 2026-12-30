@@ -24,7 +24,7 @@ internal static class BuiltInRules
 
         new OriginNotAllowedRule(), new PreflightNotAllowedRule(), new CorsNotEvaluatedRule(), new NoCorsPolicyRule(),
 
-        new RateLimitRule(), new HealthCheckRule(),
+        new RateLimitRule(), new HealthCheckRule(), new RequestTimeoutRule(),
 
         new ServiceNotRegisteredRule(), new ScopedServiceRule(), new ObjectCycleRule(), new PostgresDateRule(),
         new DbContextInUseRule(), new DatabaseRule(), new MiddlewareMissingRule(), new NoDefaultSchemeRule(),

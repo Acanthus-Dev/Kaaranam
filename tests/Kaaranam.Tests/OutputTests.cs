@@ -419,6 +419,43 @@ public class OutputTests
         Assert.Single(app.Logs.Explanations);
     }
 
+    [Theory]
+    [InlineData("KAPP.1", "/status/409", "/status/422")]
+    [InlineData("K500.99", "/fail/state", "/fail/format")]
+    [InlineData("KNONE", "/none/412", "/none/416")]
+    public async Task Different_problems_of_one_rule_and_route_do_not_hide_each_other(string rule, string first, string second)
+    {
+        await using RunningApp app = await StartAsync(
+            Setup.C, options: o => o.Output.RepeatWindow = TimeSpan.FromSeconds(30),
+            before: a => a.Use((HttpContext context, RequestDelegate next) =>
+            {
+                if (context.Request.Path.StartsWithSegments("/none", out PathString status))
+                {
+                    context.Response.StatusCode = int.Parse(status.Value![1..]);
+                    return Task.CompletedTask;
+                }
+
+                return next(context);
+            }),
+            endpoints: a => a.MapGet("/fail/{kind}", string (string kind) =>
+                throw (kind == "state" ? new InvalidOperationException("one") : new FormatException("two"))));
+
+        Assert.Equal(rule, (await app.GetAsync(first)).Rule);
+        Assert.Equal(rule, (await app.GetAsync(second)).Rule);
+        Assert.Empty((await app.GetAsync(first)).Explanations);
+        Assert.Empty((await app.GetAsync(second)).Explanations);
+    }
+
+    [Fact]
+    public async Task A_new_linked_cause_is_not_hidden()
+    {
+        await using RunningApp app = await StartAsync(Setup.C, options: o => o.Output.RepeatWindow = TimeSpan.FromSeconds(30));
+
+        Assert.Equal("", (await app.GetAsync("/status/409")).Linked);
+        Assert.Equal("KCORS.1", (await app.GetAsync("/status/409", r => r.Header("Origin", "https://bad.example"))).Linked);
+        Assert.Empty((await app.GetAsync("/status/409", r => r.Header("Origin", "https://worse.example"))).Explanations);
+    }
+
     [Fact]
     public async Task Skipped_entries_are_counted()
     {

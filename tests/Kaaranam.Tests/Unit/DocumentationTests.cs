@@ -11,6 +11,8 @@ public partial class DocumentationTests
 {
     private static readonly string _root = FindRoot();
 
+    private static readonly string[] _sections = ["Cause", "What you see in the console", "Evidence", "Fix", "Example"];
+
     private static BuiltInRule[] AllRules()
     {
         var services = new ServiceCollection();
@@ -32,6 +34,13 @@ public partial class DocumentationTests
     [GeneratedRegex(@"^\| (K[A-Z0-9]*\.\d+) \|.*\| (?:C|L) \| (?:0\.1|1\.0) \|", RegexOptions.Multiline)]
     private static partial Regex RuleRow();
 
+    [GeneratedRegex("^## (.+?)\\r?$", RegexOptions.Multiline)]
+    private static partial Regex Section();
+
+    /// <summary>A code block without a language is output. Samples of code name theirs.</summary>
+    [GeneratedRegex("\n\n```\n([^`]+)\n```\n")]
+    private static partial Regex OutputBlock();
+
     [Fact]
     public void Every_rule_in_the_documents_exists_and_the_other_way_round()
     {
@@ -51,10 +60,35 @@ public partial class DocumentationTests
             Assert.True(File.Exists(page), page + " is missing");
             string text = File.ReadAllText(page);
             Assert.StartsWith("# " + rule.Id, text);
-            foreach (string section in new[] { "## Cause", "## Evidence", "## Fix", "## Example" })
-            {
-                Assert.Contains(section, text);
-            }
+            Assert.Equal(_sections, Section().Matches(text).Select(m => m.Groups[1].Value));
+        }
+    }
+
+    /// <summary>The site reads this line. Any other wording stops its build.</summary>
+    [Fact]
+    public void Every_rule_page_has_a_confidence_that_the_site_can_read()
+    {
+        foreach (BuiltInRule rule in AllRules())
+        {
+            string[] lines = File.ReadAllLines(Path.Combine(_root, "docs", "rules", rule.Id + ".md"));
+            Assert.True(lines[2] is "Confidence: Certain" or "Confidence: Likely", rule.Id + ": " + lines[2]);
+        }
+    }
+
+    [Fact]
+    public void Every_rule_page_shows_the_output_of_its_rule_for_both_environments()
+    {
+        foreach (BuiltInRule rule in AllRules())
+        {
+            string text = File.ReadAllText(Path.Combine(_root, "docs", "rules", rule.Id + ".md")).ReplaceLineEndings("\n");
+            string[] outputs = [.. OutputBlock().Matches(text).Select(m => m.Groups[1].Value)];
+
+            Assert.True(outputs.Length == 2, rule.Id + " has " + outputs.Length + " outputs");
+            Assert.All(outputs, o => Assert.Matches($@"(?<![\w.]){Regex.Escape(rule.Id)}(?![\w.]*\d)", o));
+            Assert.Contains("\nFix:", outputs[0]);
+            Assert.DoesNotContain('\n', outputs[1]);
+            // The other environments are masked with Strict and have no code sample.
+            Assert.DoesNotContain("***", outputs[1]);
         }
     }
 
@@ -62,7 +96,7 @@ public partial class DocumentationTests
     public void Public_api_is_what_the_document_lists()
     {
         string document = File.ReadAllText(Path.Combine(_root, "docs", "API.md"));
-        document = document[document.IndexOf("### Approved for 1.0", StringComparison.Ordinal)..];
+        document = document[document.IndexOf("## Every public member", StringComparison.Ordinal)..];
         var documented = Regex.Matches(document, @"^\| `(\w+)` \| (.+) \|$", RegexOptions.Multiline)
             .ToDictionary(
                 m => m.Groups[1].Value,

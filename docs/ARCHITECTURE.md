@@ -77,6 +77,23 @@ CORS is evaluated separately on every request with an `Origin` header. Its resul
 
 "Endpoint ran" is read from the `ExecutingEndpoint` log event. Without it, a middleware that stops the request after routing would be blamed on the endpoint.
 
+## Rules for outputs
+
+`OUTPUT-AND-MASKING.md` describes the result, for users. These rules are for whoever changes it.
+
+- Use the route pattern, not the raw path, whenever an endpoint is known.
+- Limit the number of tracked repeats, so that memory cannot grow without bound.
+- Never put a cause or a value in the header.
+- Never call `AddProblemDetails()` for the app: that would change its own responses.
+- When a value is hidden, the sentence must still make sense.
+- In Strict, do not suggest close routes in the response body. Logs may include them.
+- The scrubber runs on every value of every class, at every level, as the last step before output.
+- Collectors must not store raw credentials in evidence at all. Record only facts such as "Authorization header present: yes".
+- Regular expressions run with a short timeout. If one times out, hide the whole value.
+- **The `Location` header is never shown**, at any level and in any output. It can contain return addresses and the `state` value of a sign-in.
+
+There are two routes to existing problem details, both tested on .NET 10 and .NET 11. MVC results are changed in the result filter. The field is removed from the object again after writing, because an app may reuse it. All others use `ProblemDetailsOptions.CustomizeProblemDetails`, after calling the app's own callback. `Results.Problem()` without `AddProblemDetails()` is written by the framework without any service that can be extended.
+
 ## Redirects (version 1.1)
 
 Today a status below 400 leaves the engine at once. From 1.1:
@@ -89,6 +106,8 @@ Today a status below 400 leaves the engine at once. From 1.1:
 New facts are internal: whether the request looks like an API call, whether it has a body, whether a proxy reported HTTPS, how `Location` relates to the request's own address, and whether the response sets a cookie. Store these answers, not the header values.
 
 Read `Location` as late as possible, because later middleware may change it.
+
+A redirect that a rule matches is logged at Information and gets the header, but no body. Add this row to the table of situations in `OUTPUT-AND-MASKING.md`, and "redirects" to its table of log levels.
 
 ## Timing
 

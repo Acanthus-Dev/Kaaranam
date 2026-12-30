@@ -1,6 +1,8 @@
 # Rule pages
 
-One page per rule. [RULES.md](../RULES.md) is the source of truth for matching and wording.
+One page for each rule: the cause, what you see in the console, the evidence and the fix. IDs never change, so you can search for them.
+
+`KNONE` is not a rule. It means that none of these matched. [What to do then](../guide/how-it-works.md#when-no-rule-matches)
 
 | Rule | Meaning | Confidence |
 | --- | --- | --- |

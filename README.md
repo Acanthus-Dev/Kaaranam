@@ -17,6 +17,7 @@
 - [Your own rules](#your-own-rules)
 - [Performance](#performance)
 - [Limits](#limits)
+- [More to read](#more-to-read)
 
 ## The problem
 
@@ -60,7 +61,7 @@ Fix:  Give the user a role, or change the policy
 | `Likely` | The evidence fits, but another cause is possible. The text then starts with "Probably" |
 | `Why` and `Fix` | What happened, and what to change. In Development, often with a code sample |
 
-If no rule matches, Kaaranam says so and shows the evidence. It does not invent a reason.
+If no rule matches, Kaaranam says so with `KNONE` in place of a rule ID, and shows the evidence. It does not invent a reason. [How it works](https://github.com/Acanthus-Dev/Kaaranam/blob/main/docs/guide/how-it-works.md)
 
 ## Set up
 
@@ -110,6 +111,8 @@ If you do not see it, check your log settings. Explanations of 4xx responses hav
   "Logging": { "LogLevel": { "Default": "Warning", "Kaaranam": "Information" } }
 }
 ```
+
+If that is not it, look at [Troubleshooting](https://github.com/Acanthus-Dev/Kaaranam/blob/main/docs/guide/troubleshooting.md).
 
 ## Examples
 
@@ -228,6 +231,8 @@ In production, the same request gives one log line. It does not name the role, a
 
 The line has structured values such as `RuleId`, `StatusCode`, `Route` and `TraceId`, so you can filter and count by them in your log system.
 
+**With Serilog, one thing is different.** Add it as a logging provider and not with `UseSerilog()`, so that Kaaranam can see the framework's own events. [Production](https://github.com/Acanthus-Dev/Kaaranam/blob/main/docs/guide/production.md) shows how, and also covers Application Insights.
+
 ## Safety and privacy
 
 - **It does not change your app.** Status codes, redirects, decisions and existing bodies stay the same. Exceptions are rethrown unchanged.
@@ -310,11 +315,25 @@ In our measurements, Kaaranam adds 1 to 2.3 µs and about 1.1 KB to a successful
 - Outgoing `HttpClient` calls are not covered yet.
 - Native AOT and trimming are not supported.
 
+## More to read
+
+| Page | What it answers |
+| --- | --- |
+| [How it works](https://github.com/Acanthus-Dev/Kaaranam/blob/main/docs/guide/how-it-works.md) | How to read an explanation, what `Certain` and `Likely` mean, 401 or 403, and CORS |
+| [Production](https://github.com/Acanthus-Dev/Kaaranam/blob/main/docs/guide/production.md) | Log levels, structured values, Serilog and Application Insights |
+| [Troubleshooting](https://github.com/Acanthus-Dev/Kaaranam/blob/main/docs/guide/troubleshooting.md) | Nothing appears, or a warning at startup |
+| [Versions and upgrades](https://github.com/Acanthus-Dev/Kaaranam/blob/main/docs/guide/versions.md) | Which .NET versions, what a new version can change, and how to update |
+| [Rules](https://github.com/Acanthus-Dev/Kaaranam/blob/main/docs/rules/README.md) | One page for each rule, with its output |
+| [API](https://github.com/Acanthus-Dev/Kaaranam/blob/main/docs/API.md) | Every option, and custom rules |
+| [Output and masking](https://github.com/Acanthus-Dev/Kaaranam/blob/main/docs/OUTPUT-AND-MASKING.md) | The exact formats, and what is hidden |
+
 ## Feedback
 
 Did you get a wrong explanation, or none? Please [open an issue](https://github.com/Acanthus-Dev/Kaaranam/issues) with the rule ID and the status code. Remove private data first.
 
 If Kaaranam ever shows a secret, please report it privately. The [security policy](https://github.com/Acanthus-Dev/Kaaranam/blob/main/SECURITY.md) says how.
+
+Pull requests are welcome too. [How to contribute](https://github.com/Acanthus-Dev/Kaaranam/blob/main/CONTRIBUTING.md)
 
 ## Licence
 

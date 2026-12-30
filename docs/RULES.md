@@ -7,6 +7,7 @@ Each rule is one class with a permanent ID. This file is the source of truth for
 - **Match** is every condition that must be true.
 - **C** is confidence: `C` Certain, `L` Likely, `H` Hint.
 - **Ver** is the first release that includes the rule.
+- The pages in `rules/` are for users. If the wording of a rule changes, copy its output into its page again, from a real run in Development and in Production.
 - Placeholders carry a masking class, such as `{audience:C}`. The classes are defined in `OUTPUT-AND-MASKING.md`:
   `N` safe name, `I` submitted input, `P` personal, `C` configuration, `X` exception text.
 - "Endpoint ran" means an app endpoint was matched and no earlier producer rejected the request.

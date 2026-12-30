@@ -106,7 +106,9 @@ Work on `main`, by pull request. Both problems are in `1.0.0-rc.1`.
 - [x] **T42. Second release candidate.** Changelog and version `1.0.0-rc.2`. Add `1.0.0-rc.1` to the table in `PUBLISHING.md`, where it is missing. **Stop and ask the owner before publishing.**
 - [x] **T56. K400.1 names optional and array types badly.** For `int? count` it says "expects `Nullable<…>`", and for `int[] ids` "expects `int<…>`". Found while checking the owner's test of `1.0.0-rc.2`.
   - Done when they read `int` and `int[]` in all five setups, and other generic types keep their form.
-- [ ] **T55. Version 1.0.0.** After the owner has tested `1.0.0-rc.2` in a real app: the same code plus T56 if nothing serious was found, otherwise `1.0.0-rc.3` first. Changelog, version, README status, and `1.0.0-rc.2` in the table in `PUBLISHING.md`. The GitHub release is not a pre-release. **Stop and ask the owner before publishing.**
+- [x] **T57. Pages for users.** The guide in `docs/guide/`, `docs/README.md`, `CONTRIBUTING.md`, a README for the JwtBearer package, and the real output on every rule page. `API.md` and `OUTPUT-AND-MASKING.md` are for users now. Their internal notes are in `ARCHITECTURE.md`.
+  - Done when tests check the shape of every rule page, and every code sample on the new pages compiles.
+- [ ] **T55. Version 1.0.0.** After the owner has tested `1.0.0-rc.2` in a real app: the same code plus T56 if nothing serious was found, otherwise `1.0.0-rc.3` first. Changelog with the date in place of "Unreleased", version, README status, and no `--prerelease` in both READMEs. The GitHub release is not a pre-release. **Stop and ask the owner before publishing.**
 
 ## M9. Version 1.1
 

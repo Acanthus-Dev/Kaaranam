@@ -1,8 +1,10 @@
 # Changelog
 
-## 1.0.0 (not released yet)
+## Unreleased
 
 - K400.1 names the type of an optional or array parameter: `int` for `int? count`, and `int[]` for `int[] ids`. Before, it said `Nullable<…>` and `int<…>`.
+- New pages: how it works, production, troubleshooting, and versions and upgrades. Every rule page shows the real output.
+- `Acanthus.Kaaranam.JwtBearer` has its own README.
 
 ## 1.0.0-rc.2 (30 December 2026)
 

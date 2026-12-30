@@ -1,5 +1,7 @@
 # Output and masking
 
+What Kaaranam writes, where it writes it, and what it hides.
+
 ## Defaults
 
 | Setting | Development | All other environments |
@@ -9,22 +11,22 @@
 | Response body | On | Off |
 | Masking level | Standard | Strict |
 | Hints | Off | Off |
-| Repeat suppression | Off | On, 60 seconds |
+| The same problem again | Logged every time | Logged once in 60 seconds |
 
-The developer can change every value in any environment. If the header or body is turned on outside Development, log one startup warning that explanations are visible to callers.
+Every value can be changed, in every environment. See [Options](API.md#options). If the header or the body is on outside Development, a warning at startup says that your callers can see it.
 
 ## Log
 
-Category: `Kaaranam`.
+The category is `Kaaranam`.
 
 | Case | Level |
 | --- | --- |
 | Status 500 or higher | Warning |
-| Status 400 to 499, CORS, and redirects from 1.1 | Information |
+| Status 400 to 499, and CORS | Information |
 | Hints | Debug |
-| Kaaranam's own errors and startup warnings | Warning |
+| Kaaranam's own errors and warnings at startup | Warning |
 
-Development format:
+In Development:
 
 ```
 403 GET /reports   K403.1   Certain
@@ -35,19 +37,29 @@ Fix:  Give the user a role, or change the policy
 Also: KCORS.3  The browser will report a CORS error, but the real problem is the main explanation above
 ```
 
-Structured values, in every environment: `RuleId`, `Confidence`, `StatusCode`, `Method`, `Route`, `Why`, `Fix`, `LinkedRules`, `TraceId`. When present: `Evidence`, `CodeSample` and `Skipped`. `RuleId` is `KNONE` when nothing matched. Use the route pattern, not the raw path, whenever an endpoint is known.
+In every other environment, the same request gives one line:
 
-**Repeat suppression** stops scanners from filling production logs. The same problem is logged once per window: the same rule, route, status, type of the root exception and linked rules. So a 422 is still logged after a 409 from the same endpoint. The next entry says how many were skipped. Limit the number of tracked entries, so memory cannot grow without bound.
+```
+403 GET /reports K403.1 Certain. Why: This needs a role that the user does not have. Fix: Give the user a role, or change the policy. Also: KCORS.3 The browser will report a CORS error, but the real problem is the main explanation above. TraceId: …
+```
+
+Every entry has these structured values: `RuleId`, `Confidence`, `StatusCode`, `Method`, `Route`, `Why`, `Fix`, `LinkedRules` and `TraceId`. When there is something to say, also `Evidence`, `CodeSample` and `Skipped`. `RuleId` is `KNONE` if no rule matched. `Route` is the route pattern whenever an endpoint is known, not the address. [How to use them](guide/production.md#structured-values)
+
+### The same problem again
+
+Scanners and retries can cause thousands of equal errors. The same problem is logged once in 60 seconds, and the next entry says how many were skipped. "The same" means that all of these are equal: the rule, the route, the status, the type of the exception and the linked rules. A 422 is still logged after a 409 from the same endpoint.
+
+All addresses without a route count as one, so different unknown addresses share one entry.
 
 ## Response header
 
 `X-Kaaranam: K403.1`
 
-The header has the main rule ID only. Linked rule IDs may follow, separated by commas. Never put a cause or value in it. If nothing matched, send no header.
+The header has only rule IDs: the main one, and linked ones after it, separated by commas. It never has a cause or a value. If no rule matched, there is no header.
 
 ## Response body
 
-Add one field, `kaaranam`, to problem details:
+Problem details get one more field, `kaaranam`:
 
 ```json
 {
@@ -72,22 +84,23 @@ Add one field, `kaaranam`, to problem details:
 | Exception with no handler | Yes | No | No |
 | Rejected by Kestrel | Yes | No | No |
 | 204, 304 or `HEAD` | Yes | Yes | No |
-| Redirect, if a rule matches (from 1.1) | Yes | Yes | No |
 | The caller has disconnected | No | No | No |
 
-A new body is written only when all of these are true: the response has not started, the status is 400 or higher, no `Content-Length` is set, and the `Accept` header does not list `text/html`.
+An empty response gets a new body only if all of these are true: the response has not started, the status is 400 or higher, no `Content-Length` is set, and the caller does not accept `text/html`. An existing body is never replaced.
 
-For existing problem details there are two routes. MVC results are changed in the result filter. All others use `ProblemDetailsOptions.CustomizeProblemDetails`, after calling the app's own callback. Both routes are tested on .NET 10 and .NET 11:
+Not every problem details response can be extended:
 
-| Source of the problem details | Extra field |
+| Where it comes from | Extra field |
 | --- | --- |
-| Controllers: `[ApiController]`, `Problem()`, `ValidationProblem()`, or a returned `ProblemDetails` | Yes. The field is removed from the object again after writing, because an app may reuse it |
+| Controllers: `[ApiController]`, `Problem()`, `ValidationProblem()`, or a returned `ProblemDetails` | Yes |
 | Exception handler, status code pages, developer page and `Results.Problem()`, with `AddProblemDetails()` | Yes |
-| `Results.Problem()` without `AddProblemDetails()` | No. The framework writes it without any service that can be extended. Header and log still have the explanation |
+| `Results.Problem()` without `AddProblemDetails()` | No. The header and the log still have the explanation |
 
-The last row also applies to `TypedResults.Problem()` and `Results.ValidationProblem()`. In that case a validation error is explained as K400.10, not K400.5, because Kaaranam cannot see the problem details. Kaaranam does not call `AddProblemDetails()` itself: that would change the app's own responses.
+The last row also applies to `TypedResults.Problem()` and `Results.ValidationProblem()`. A validation error is then explained as K400.10 and not as K400.5, because Kaaranam cannot see its fields. Add `builder.Services.AddProblemDetails()` to change that. Kaaranam does not add it for you, because it would change your app's own responses.
 
-## Masking classes
+## Masking levels
+
+Every value in an explanation belongs to a class. The level decides what happens to it:
 
 | Class | Contents | Off | Standard | Strict |
 | --- | --- | --- | --- | --- |
@@ -98,30 +111,35 @@ The last row also applies to `TypedResults.Problem()` and `Results.ValidationPro
 | `X` Exception text | Exception messages and reasons | Shown, scrubbed | Shown, scrubbed | Type name only |
 | `N` Name | Rule ID, status, route pattern, field, type and scheme names | Shown | Shown | Shown |
 
-- **Hidden** is written as `***`.
-- **Partly hidden** keeps the first two characters: `ab***`. Values of four characters or fewer are fully hidden.
-- When a value is hidden, the sentence must still make sense: "this needs a role that the user does not have".
-- Raw paths can contain personal data. In Strict, show the route pattern, or "an unknown path" if there is no endpoint.
-- In Strict, do not suggest close routes in the response body. Logs may include them.
+- **Hidden** values are left out and the sentence changes, as in "this needs a role that the user does not have". Where that is not possible, you see `***`.
+- **Partly hidden** values keep the first two characters: `ab***`. Values of four characters or fewer are hidden completely.
+- Addresses can contain personal data. With `Strict`, you see the route pattern, or "an unknown path" if no route matched.
 
-## Removing secrets
+## What is always removed
 
-The scrubber runs on every value of every class, at every level, as the last step before output.
+Secrets are removed from everything, at every level, as the last step before the output:
 
-| Remove | Notes |
+| Removed | Examples |
 | --- | --- |
-| JWTs | Three base64url parts separated by dots, starting with `eyJ` |
+| JWTs | Three parts separated by dots, starting with `eyJ` |
 | Authorization values | Anything after `Bearer ` or `Basic ` |
-| Connection string secrets | `Password=`, `Pwd=`, `AccountKey=`, `SharedAccessKey=` and similar |
-| Named fields | Default names below, plus the developer's own |
+| Secrets in connection strings | `Password=`, `Pwd=`, `AccountKey=`, `SharedAccessKey=` and similar |
+| Values of secret fields | The names below, and your own |
 | Private keys | PEM blocks |
 
-Default field names, ignoring case: `password`, `pwd`, `secret`, `token`, `access_token`, `refresh_token`, `id_token`, `api_key`, `apikey`, `client_secret`, `authorization`, `cookie`, `pin`, `otp`, `cvv`, `cardNumber`, `aadhaar`, `aadhaarNumber`, `pan`, `ssn`.
+These field names are always secret, in upper or lower case: `password`, `pwd`, `secret`, `token`, `access_token`, `refresh_token`, `id_token`, `api_key`, `apikey`, `client_secret`, `authorization`, `cookie`, `pin`, `otp`, `cvv`, `cardNumber`, `aadhaar`, `aadhaarNumber`, `pan`, `ssn`.
 
-Collectors must not store raw credentials in evidence at all. Record only facts such as "Authorization header present: yes".
+Kaaranam itself never stores a token or a cookie. It notes only facts, such as "there was an Authorization header". The message of an exception can contain a secret, so it goes through the same removal.
 
-**The `Location` header is never shown**, at any level and in any output. It can contain return addresses and the `state` value of a sign-in.
+## Hide more
 
-## Hiding more
+```csharp
+builder.Services.AddKaaranam(options =>
+{
+    options.Masking.Fields.Add("employeeCode");
+    options.Masking.ClaimTypes.Add("department");
+    options.Masking.Patterns.Add(@"INV-\d+");
+});
+```
 
-Developers can add field names, claim types and regular expressions. A regular expression runs with a short timeout. If it times out, hide the whole value.
+A pattern is a regular expression. If it takes too long on a value, the whole value is hidden. Test your patterns: one that is too broad hides the text you need.

@@ -9,8 +9,9 @@ Kaaranam (காரணம், "reason" in Tamil) is a NuGet package for ASP.NET 
 | Always, first | `docs/SPEC.md`, then the current task in `docs/TASKS.md` |
 | Touching collectors, the engine or DI | `docs/ARCHITECTURE.md` and `docs/FRAMEWORK-CONTRACTS.md` |
 | Writing or changing a rule | `docs/RULES.md` |
-| Writing any output | `docs/OUTPUT-AND-MASKING.md` |
+| Writing any output | `docs/OUTPUT-AND-MASKING.md`, and "Rules for outputs" in `docs/ARCHITECTURE.md` |
 | Changing a public type | `docs/API.md` |
+| Writing for users | `docs/README.md` lists the pages. The site publishes them, so keep internal notes out |
 | Writing tests | `docs/TESTING.md` |
 | Working on outgoing `HttpClient` calls | `docs/outgoing/SPEC.md` first, then the page there for the kind of work. Tasks are in `docs/outgoing/TASKS.md` |
 | Wondering why something is the way it is | `docs/DECISIONS.md` |

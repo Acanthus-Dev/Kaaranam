@@ -32,6 +32,7 @@
 | D26 | A redirect to HTTPS is explained only if a token or a body was sent | 30 Dec 2026 |
 | D27 | Only an address that redirects to itself is reported as a loop. Nothing is kept between requests | 30 Dec 2026 |
 | D28 | Version 1.1 already gives a short explanation when a failed call to another service ends the request | 30 Dec 2026 |
+| D29 | The wording fix of K400.1 (T56) goes straight into `1.0.0`, without a `1.0.0-rc.3` | 30 Dec 2026 |
 
 ## Version 1.1, approved by the owner
 

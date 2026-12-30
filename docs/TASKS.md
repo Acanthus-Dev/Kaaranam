@@ -104,7 +104,9 @@ Work on `main`, by pull request. Both problems are in `1.0.0-rc.1`.
   - Update "Repeat suppression" in `OUTPUT-AND-MASKING.md` in the same change.
   - Done when each of these pairs gives two entries, and 1,000 identical 404s still give one line and a skipped count.
 - [x] **T42. Second release candidate.** Changelog and version `1.0.0-rc.2`. Add `1.0.0-rc.1` to the table in `PUBLISHING.md`, where it is missing. **Stop and ask the owner before publishing.**
-- [ ] **T55. Version 1.0.0.** After the owner has tested `1.0.0-rc.2` in a real app: the same code if nothing serious was found, otherwise `1.0.0-rc.3` first. Changelog, version, README status, and `1.0.0-rc.2` in the table in `PUBLISHING.md`. The GitHub release is not a pre-release. **Stop and ask the owner before publishing.**
+- [x] **T56. K400.1 names optional and array types badly.** For `int? count` it says "expects `Nullable<…>`", and for `int[] ids` "expects `int<…>`". Found while checking the owner's test of `1.0.0-rc.2`.
+  - Done when they read `int` and `int[]` in all five setups, and other generic types keep their form.
+- [ ] **T55. Version 1.0.0.** After the owner has tested `1.0.0-rc.2` in a real app: the same code plus T56 if nothing serious was found, otherwise `1.0.0-rc.3` first. Changelog, version, README status, and `1.0.0-rc.2` in the table in `PUBLISHING.md`. The GitHub release is not a pre-release. **Stop and ask the owner before publishing.**
 
 ## M9. Version 1.1
 

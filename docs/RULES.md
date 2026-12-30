@@ -135,19 +135,103 @@ Look through wrapped exceptions (`InnerException` and `AggregateException`) to t
 | --- | --- | --- | --- | --- | --- |
 | KAPP.1 | Status 400 or higher with no rule of its own, endpoint ran | C | 0.1 | `{endpoint:N}` returned `{status:N}` itself | Look in that handler |
 
+## Version 1.0.0-rc.2
+
+One rule moves forward from 1.1, because without it `1.0.0-rc.1` gives a wrong explanation. See T40 in `TASKS.md`.
+
+| ID | Match | C | Ver | Why | Fix |
+| --- | --- | --- | --- | --- | --- |
+| K504.1 | `TimeoutExceptionHandled`, with any status; or status 499, `RequestAborted` from the exception handler, and the caller is still connected | C | rc.2 | The app's own request timeout stopped `{endpoint:N}` before it was finished | Find out what is slow there. If it needs longer, give this endpoint more time with `WithRequestTimeout` or `[RequestTimeout]` |
+
+- The status of a request timeout is 504 by default, but a policy can change it. Match the event, not the status.
+- In the 499 case the rule is Likely, and its fix is another one: "Call `UseExceptionHandler()` before `UseRequestTimeouts()`. Otherwise the timeout is reported as if the caller had left".
+- If there is no endpoint, write "the request".
+
+## Version 1.1
+
+Do not build these before `1.0.0`. Their tasks start at T43 in `TASKS.md`. When a rule is built, its row stays here and its label stays `1.1`.
+
+### Redirects
+
+These rules look at status 301, 302, 303, 307 and 308 only. If none matches, there is no output: a redirect is not an error.
+
+"API call" means that `Accept` does not list `text/html`, and at least one of these is true:
+
+- An `Authorization` header was sent
+- `Accept` or `Content-Type` is a JSON type
+- `Sec-Fetch-Dest` is `empty`, which browsers send for `fetch` and `XMLHttpRequest`, and `Sec-Purpose` does not contain `prefetch`
+
+| ID | Match | C | Ver | Why | Fix |
+| --- | --- | --- | --- | --- | --- |
+| K302.1 | Redirect, challenged, API call, and K300.3 does not match | C | 1.1 | This API call was sent to a sign-in page, because the caller is not signed in | If the page is in this app: add `DisableCookieRedirect()` to the endpoint, so that it returns 401. If it is on another host: use a token scheme for this endpoint |
+| K302.2 | Redirect, forbidden, API call | C | 1.1 | This API call was sent to an "access denied" page, because the caller lacks a permission | Add `DisableCookieRedirect()` to the endpoint, so that it returns 403 |
+| K307.1 | HTTPS redirect, with an `Authorization` header or a request body, not a preflight, and K300.2 does not match | C | 1.1 | The request came over HTTP, so `{sent:N}` was sent unencrypted before the redirect to HTTPS | Call the `https` address directly |
+| K307.2 | HTTPS redirect of a CORS preflight, and K300.2 does not match | C | 1.1 | The browser's CORS check was redirected to HTTPS. Browsers do not follow a redirect there, so they block the call | Use the `https` address in the calling site |
+| K300.1 | GET or HEAD, `Location` is the request's own address, no `Set-Cookie` in the response, not challenged | L | 1.1 | `{path:I}` redirects to itself, so the caller repeats it until it gives up | Check the condition for this redirect in `{endpoint:N}` |
+| K300.2 | HTTPS redirect, and the first value of `X-Forwarded-Proto` is `https` | L | 1.1 | The caller already used HTTPS, but a proxy passed the request on as HTTP. The app redirects it to HTTPS again and again | Call `UseForwardedHeaders()` first in the pipeline, turn on `XForwardedProto`, and list the proxy in `KnownProxies` or `KnownIPNetworks` |
+| K300.3 | Redirect, challenged, and `Location` has the request's own host and path | C | 1.1 | The sign-in page itself requires signing in, so the browser never reaches it | Allow anonymous access to that page |
+
+- **HTTPS redirect** means: the request is HTTP, and `Location` is an `https` address with the same host, path and query. The port may differ. This also covers `[RequireHttps]` and the rewriting middleware, so no log event is needed.
+- **Own address** means the same scheme, host, port, path and query, compared with upper and lower case. An app that redirects `/Orders` to `/orders` is not a loop. Use the path from before the app could rewrite it.
+- K300.1 is silent if the response sets a cookie. "Set a cookie, then load the page again" is a normal pattern, such as for choosing a language.
+- K300.2 must exclude K307.1 and K307.2 by its match. Confidence is compared before specificity, so a Certain K307.1 would otherwise hide a Likely K300.2.
+- K302.1 and K302.2 link the reason: the best matching K401 or K403 rule, such as K401.2 for a token that no scheme read. Those rules need no change.
+- `{sent}` is "the `Authorization` header", "the body", or both. For the header, add: "Many clients drop it when they follow the redirect". For a body with status 301 or 302, add: "Many clients then repeat the request as GET, without the body".
+- These rules find loops of one step only. A loop over two or more addresses needs facts from earlier requests, and Kaaranam keeps none (Q4).
+- **Known gap**: a client that sends no such sign, such as `HttpClient` without any header, is not seen as an API call. Kaaranam stays silent rather than guess.
+- **Never output `Location`**, in the text or in the evidence. It can contain return addresses and the `state` value of a sign-in.
+
+### 408, 412, 416 and 505
+
+| ID | Match | C | Ver | Why | Fix |
+| --- | --- | --- | --- | --- | --- |
+| K408.1 | `BadHttpRequestException` with status 408, also when the server rejected the request | C | 1.1 | The caller sent the request too slowly: `{reason:X}` | Check the caller's connection. If slow callers are normal, change `MinRequestBodyDataRate` or `RequestHeadersTimeout` |
+| K412.1 | Status 412, and the request has `If-Match`, `If-Unmodified-Since` or `If-None-Match` | C | 1.1 | The condition in `{header:N}` was not met, so the item is no longer in the state the caller expected | Load the item again, and repeat the request with its new `ETag` or date |
+| K416.1 | Status 416, the request has `Range`, and the response has `Content-Range` | C | 1.1 | The caller asked for `{range:I}`, but the content has only `{length:N}` bytes | Ask for a range inside that length, or leave `Range` out |
+| K505.1 | The server rejected the request with status 505 | C | 1.1 | The request used an HTTP version that this server does not know: `{reason:X}` | Check the client or proxy that sent it |
+
+- K412.1 is Likely if the endpoint ran, because the app may return 412 for a reason of its own.
+- An app that returns 408, 412 or 416 without these signs still gets KAPP.1.
+- `{length}` is the number after the last `/` in `Content-Range`. Use it only if it is a number.
+
+### Calls to other services
+
+A short explanation. The package in `outgoing/` gives the full one later.
+
+| ID | Match | C | Ver | Why | Fix |
+| --- | --- | --- | --- | --- | --- |
+| K502.1 | `HttpRequestException` in the exception chain, whatever the status | C | 1.1 | A call to another service failed: `{failure:N}` | See the table below |
+| K504.2 | In the exception chain: an `OperationCanceledException` around a `TimeoutException`, whose text names `HttpClient.Timeout`; or a `TimeoutException` that names `ConnectTimeout` | C | 1.1 | A call to another service took longer than the client's `{setting:N}` | Find out why the service is slow. Then set the timeout for this client only |
+
+| `{failure}` for K502.1 | When | Fix |
+| --- | --- | --- |
+| it answered `{status:N}` | `StatusCode` is set | Look in the log of that service |
+| its name was not found | `NameResolutionError` | Check the address in this environment's settings |
+| it could not be reached | `ConnectionError` | Check that the service runs, and check its address and port |
+| no secure connection was possible | `SecureConnectionError` | Check its certificate |
+| `{message:X}` | Anything else | Look at the first line of the app's own code |
+
+- Check `StatusCode` first. `EnsureSuccessStatusCode()` sets it, and `HttpRequestError` is then `Unknown`.
+- The exception's message can name the host. Show it as evidence with class `X`.
+- **Never suggest turning off certificate checks** (R7).
+- Both rules come before K500.99. A failed database call stays K500.6: K502.1 needs an `HttpRequestException`.
+- They need an exception that the endpoint did not catch. If the endpoint catches it and returns 502 itself, there is no trace of it, and KAPP.1 is correct. If an exception handler turns it into 502 or 504, they match.
+
 ## Planned for later releases
 
-Do not build these in v1.0. The IDs are reserved.
+Do not build these yet. The IDs are reserved.
 
 | ID | Cause | Ver |
 | --- | --- | --- |
-| K302.1 | API call redirected to a login page | 1.1 |
-| K307.1 | HTTP to HTTPS redirect may lose the `Authorization` header | 1.1 |
-| K3xx.1 | Redirect loop | 1.1 |
-| K408.1, K412.1, K416.1, K499.1, K505.1 | Timeout, failed condition, bad range, client left, HTTP version | 1.1 |
-| K502.1, K504.1 | Another service failed, or the request timed out | 1.1 |
 | K200.1, K201.1, K204.1 | Empty 200, 201 without `Location`, null turned into 204 | 1.2 |
+
+## IDs that are not used
+
+| ID | Reason |
+| --- | --- |
+| K499.1 | Dropped before it was built (D24). Never use it for anything else |
+| K3xx.1 | A placeholder that was never a valid ID. The loop rules are K300.1 to K300.3 |
 
 ## Code samples
 
-A rule has a sample when the fix is code. Keep it to five lines or fewer, valid for both target frameworks, and free of the app's own values. Rules that need one in v1.0: K400.2, K400.7, K401.4, K401.5, K401.8, K401.9, K403.1, K403.2, K403.3, KCORS.1, KCORS.2, K405.2, K503.1, K500.1 to K500.5, K500.7, K500.8 and K500.11.
+A rule has a sample when the fix is code. Keep it to five lines or fewer, valid for both target frameworks, and free of the app's own values. Rules that need one in v1.0: K400.2, K400.7, K401.4, K401.5, K401.8, K401.9, K403.1, K403.2, K403.3, KCORS.1, KCORS.2, K405.2, K503.1, K500.1 to K500.5, K500.7, K500.8 and K500.11. Rules that need one after that: K504.1, K302.1, K302.2, K300.2 and K300.3.

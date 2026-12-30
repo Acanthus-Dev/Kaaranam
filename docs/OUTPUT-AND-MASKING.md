@@ -20,7 +20,7 @@ Category: `Kaaranam`.
 | Case | Level |
 | --- | --- |
 | Status 500 or higher | Warning |
-| Status 400 to 499, and CORS | Information |
+| Status 400 to 499, CORS, and redirects from 1.1 | Information |
 | Hints | Debug |
 | Kaaranam's own errors and startup warnings | Warning |
 
@@ -72,6 +72,7 @@ Add one field, `kaaranam`, to problem details:
 | Exception with no handler | Yes | No | No |
 | Rejected by Kestrel | Yes | No | No |
 | 204, 304 or `HEAD` | Yes | Yes | No |
+| Redirect, if a rule matches (from 1.1) | Yes | Yes | No |
 | The caller has disconnected | No | No | No |
 
 A new body is written only when all of these are true: the response has not started, the status is 400 or higher, no `Content-Length` is set, and the `Accept` header does not list `text/html`.
@@ -118,6 +119,8 @@ The scrubber runs on every value of every class, at every level, as the last ste
 Default field names, ignoring case: `password`, `pwd`, `secret`, `token`, `access_token`, `refresh_token`, `id_token`, `api_key`, `apikey`, `client_secret`, `authorization`, `cookie`, `pin`, `otp`, `cvv`, `cardNumber`, `aadhaar`, `aadhaarNumber`, `pan`, `ssn`.
 
 Collectors must not store raw credentials in evidence at all. Record only facts such as "Authorization header present: yes".
+
+**The `Location` header is never shown**, at any level and in any output. It can contain return addresses and the `state` value of a sign-in.
 
 ## Hiding more
 

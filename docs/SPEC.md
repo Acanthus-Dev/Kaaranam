@@ -26,7 +26,7 @@ Developers building Web APIs and web apps on .NET 10 and .NET 11, in every envir
 
 - .NET Framework, and .NET 9 or earlier
 - Blazor, SignalR and gRPC. Their requests pass through untouched
-- Outgoing `HttpClient` calls (planned for v2)
+- Outgoing `HttpClient` calls. A separate package is planned, see `outgoing/SPEC.md`
 - A dashboard or web page
 - Sending data to any external service
 - Responses created by IIS, nginx or a gateway. The app never sees them
@@ -40,7 +40,7 @@ Developers building Web APIs and web apps on .NET 10 and .NET 11, in every envir
 | F2 | Calling it twice has the same effect as calling it once |
 | F3 | Each response gets at most one main explanation, plus any linked causes |
 | F4 | A response with no matching rule is reported as "No explanation available", with the evidence collected |
-| F5 | Successful responses produce no output unless a CORS rule matches or hints are enabled |
+| F5 | Successful responses and redirects produce no output unless a CORS rule matches or hints are enabled. From 1.1, also if a redirect rule matches |
 | F6 | Every default can be changed in code or in `appsettings.{Environment}.json` |
 | F7 | Rules can be disabled by ID; paths and status codes can be ignored |
 | F8 | Apps can add their own rules |
@@ -73,8 +73,12 @@ Developers building Web APIs and web apps on .NET 10 and .NET 11, in every envir
 | --- | --- |
 | 0.1 preview | Engine, collectors, log output, masking; rules for 400, 401, 403, 404 and CORS |
 | 1.0 | Remaining v1 rules, header and body output, JWT package, custom rules, rule pages |
-| 1.1 | Redirects, timeouts, 502 and 504 |
+| 1.1 | Redirects to sign-in and HTTPS, redirect loops, 408, 412, 416 and 505, and failed calls to other services |
 | 1.2 | Hints for 2xx responses |
-| 2.0 | Outgoing HttpClient calls |
+| 2.0 | New package for outgoing `HttpClient` calls, see `outgoing/SPEC.md`. First as `2.0.0-preview.1` |
 
-The published previews already contain everything listed for 1.0. `1.0.0-rc.1` has the same code as `0.1.0-preview.3`; only fixes go in before `1.0.0`.
+The order is 1.0, 1.1, then 2.0. Version 1.2 has no fixed place yet. If it comes after 2.0, its content gets a 2.x number.
+
+The jump to 2.0 is the owner's choice (D19). It breaks nothing in the existing packages, and the changelog should say so.
+
+The published previews already contain everything listed for 1.0. `1.0.0-rc.1` has the same code as `0.1.0-preview.3`; only fixes go in before `1.0.0`. Two are planned for `1.0.0-rc.2`: T40 and T41.

@@ -117,7 +117,7 @@ Every value in an explanation belongs to a class. The level decides what happens
 
 ## What is always removed
 
-Secrets are removed from everything, at every level, as the last step before the output:
+These secrets are removed from everything that Kaaranam writes, at every level, as the last step before the output. A secret without a known form or name next to it cannot be recognised. [Your part](../SECURITY.md#your-part)
 
 | Removed | Examples |
 | --- | --- |

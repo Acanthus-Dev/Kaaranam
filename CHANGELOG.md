@@ -1,10 +1,14 @@
 # Changelog
 
-## Unreleased
+## 1.0.0 (31 December 2026)
+
+First stable version. Compared with `1.0.0-rc.2`, one text changed and the documents grew.
 
 - K400.1 names the type of an optional or array parameter: `int` for `int? count`, and `int[]` for `int[] ids`. Before, it said `Nullable<…>` and `int<…>`.
 - New pages: how it works, production, troubleshooting, and versions and upgrades. Every rule page shows the real output.
 - `Acanthus.Kaaranam.JwtBearer` has its own README.
+- The security policy says what Kaaranam cannot recognise, and what to check before you use it with real data.
+- The packages link to the documents at https://acanthuslabs.org/kaaranam/.
 
 ## 1.0.0-rc.2 (30 December 2026)
 

@@ -2,6 +2,8 @@
 
 The defaults are made for production: one log line for each problem, private values hidden, and nothing visible to your callers. You do not have to change anything to run Kaaranam there. This page is about using those lines well.
 
+**Before you use it with real data,** read [what to check](https://github.com/Acanthus-Dev/Kaaranam/blob/main/SECURITY.md#your-part). Kaaranam hides the secrets that it recognises, but your logs stay your responsibility.
+
 ## What is different
 
 | | Development | Everywhere else |

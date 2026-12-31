@@ -4,7 +4,7 @@ Work in order. A task is done when its checks pass on .NET 10 and .NET 11.
 
 ## Open for the owner
 
-Everything up to T39 is built and tested. Next are two fixes for `1.0.0` (T40 to T42), then version 1.1 (T43 to T54).
+Everything for `1.0.0` is built and tested. Next is version 1.1 (T43 to T54).
 
 Published: `0.1.0-preview.1` on 27 December 2026 (T23 and T39). The steps for the next version are in `PUBLISHING.md`.
 
@@ -108,7 +108,7 @@ Work on `main`, by pull request. Both problems are in `1.0.0-rc.1`.
   - Done when they read `int` and `int[]` in all five setups, and other generic types keep their form.
 - [x] **T57. Pages for users.** The guide in `docs/guide/`, `docs/README.md`, `CONTRIBUTING.md`, a README for the JwtBearer package, and the real output on every rule page. `API.md` and `OUTPUT-AND-MASKING.md` are for users now. Their internal notes are in `ARCHITECTURE.md`.
   - Done when tests check the shape of every rule page, and every code sample on the new pages compiles.
-- [ ] **T55. Version 1.0.0.** After the owner has tested `1.0.0-rc.2` in a real app: the same code plus T56 if nothing serious was found, otherwise `1.0.0-rc.3` first. Changelog with the date in place of "Unreleased", version, README status, and no `--prerelease` in both READMEs. The GitHub release is not a pre-release. **Stop and ask the owner before publishing.**
+- [x] **T55. Version 1.0.0.** After the owner has tested `1.0.0-rc.2` in a real app: the same code plus T56 if nothing serious was found, otherwise `1.0.0-rc.3` first. Changelog with the date in place of "Unreleased", version, README status, and no `--prerelease` in both READMEs. The GitHub release is not a pre-release. **Stop and ask the owner before publishing.**
 
 ## M9. Version 1.1
 

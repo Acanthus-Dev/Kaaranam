@@ -35,6 +35,7 @@
 | D29 | The wording fix of K400.1 (T56) goes straight into `1.0.0`, without a `1.0.0-rc.3` | 30 Dec 2026 |
 | D30 | The pages for users live in this repository, and the site copies them from the latest release tag. They are written before `1.0.0` (T57) | 30 Dec 2026 |
 | D31 | Only the newest version gets fixes. Each .NET version is supported as long as Microsoft supports it. Semantic versioning from `1.0.0` on | 30 Dec 2026 |
+| D32 | The documents say openly that Kaaranam cannot recognise every secret, and that the app's owner is responsible for the logs. A recognisable secret in the output stays a bug | 31 Dec 2026 |
 
 ## Version 1.1, approved by the owner
 

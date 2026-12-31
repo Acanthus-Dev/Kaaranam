@@ -2,8 +2,6 @@
 
 **Why did I get this response?** Kaaranam answers that question for every error your ASP.NET Core app sends: the cause, the evidence and the fix.
 
-> Status: release candidate for version 1.0. No more changes are planned before 1.0, except fixes.
-
 காரணம் (*kaaranam*) means "reason" in Tamil.
 
 - [The problem](#the-problem)
@@ -70,13 +68,13 @@ You need .NET 10 or .NET 11.
 **1. Install the package**
 
 ```
-dotnet add package Acanthus.Kaaranam.AspNetCore --prerelease
+dotnet add package Acanthus.Kaaranam.AspNetCore
 ```
 
 If your app uses JWT bearer tokens, add this one too. It explains expired tokens, wrong audiences, wrong issuers and signature problems:
 
 ```
-dotnet add package Acanthus.Kaaranam.JwtBearer --prerelease
+dotnet add package Acanthus.Kaaranam.JwtBearer
 ```
 
 Both packages must have the same version, so always update them together.
@@ -237,7 +235,7 @@ The line has structured values such as `RuleId`, `StatusCode`, `Route` and `Trac
 
 - **It does not change your app.** Status codes, redirects, decisions and existing bodies stay the same. Exceptions are rethrown unchanged.
 - **It does not break requests.** An error inside Kaaranam is caught and logged, and the request continues.
-- **It hides secrets.** Tokens, cookies, passwords, private keys and connection string secrets are hidden at every masking level, also inside exception messages.
+- **It hides the secrets it recognises.** Tokens, cookies, passwords, private keys and connection string secrets are hidden at every masking level, also inside exception messages.
 - **It does not read request bodies.**
 - **It keeps everything in your app.** Nothing is sent to any external service, and evidence is dropped when the request ends.
 
@@ -248,6 +246,8 @@ There are three masking levels:
 | `Strict` | Hidden | Hidden | Hidden |
 | `Standard` | Hidden | Partly hidden | Shown |
 | `Off` | Hidden | Shown | Shown |
+
+**Your logs stay your responsibility.** Kaaranam recognises secrets by their form or by the name next to them. It cannot recognise every secret, such as a key in the middle of a sentence. With `Standard` and `Off`, the text of exceptions is shown, and it can also contain personal data. Keep `Strict` wherever real data is used, and keep secrets out of your own exception messages. [What to check before production](https://github.com/Acanthus-Dev/Kaaranam/blob/main/SECURITY.md#your-part)
 
 ## Options
 

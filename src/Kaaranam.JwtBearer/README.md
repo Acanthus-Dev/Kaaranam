@@ -10,15 +10,13 @@ Fix:  Request a token for this API, or correct ValidAudience
           o.TokenValidationParameters.ValidAudience = "<this-api>");
 ```
 
-> Status: release candidate for version 1.0.
-
 ## Set up
 
 You need .NET 10 or .NET 11, and an app that uses `AddJwtBearer()`.
 
 ```
-dotnet add package Acanthus.Kaaranam.AspNetCore --prerelease
-dotnet add package Acanthus.Kaaranam.JwtBearer --prerelease
+dotnet add package Acanthus.Kaaranam.AspNetCore
+dotnet add package Acanthus.Kaaranam.JwtBearer
 ```
 
 Both packages must have the same version, so always update them together.
@@ -47,6 +45,8 @@ Without this package, a rejected token gives the general rule [K401.11](https://
 ## Safety
 
 The token itself is never shown or logged, at any masking level. Outside Development, the output also leaves out the issuer and the audience.
+
+Your logs stay your responsibility. [What to check before production](https://github.com/Acanthus-Dev/Kaaranam/blob/main/SECURITY.md#your-part)
 
 ## More
 
